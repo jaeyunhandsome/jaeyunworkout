@@ -86,7 +86,7 @@ match /users/{uid}/jaeyunworkout_chunks/{doc} {
 ## PWA
 
 - `manifest.webmanifest` — 이름 `JaeyunWorkout — 홈트 플랜`, `#090c10`, 아이콘 192/512(any + maskable).
-- `sw.js` — `jaeyunworkout-v2`, network-first 앱 셸 캐시. Firebase(Auth/Firestore) 요청·비-GET·외부 출처는 가로채지도 캐시하지도 않는다.
+- `sw.js` — `jaeyunworkout-v12`, network-first 앱 셸 캐시. Firebase(Auth/Firestore) 요청·비-GET·외부 출처는 가로채지도 캐시하지도 않는다.
 - 아이콘: `icon.svg` + `favicon-32.png` · `apple-touch-icon.png` · `icon-192.png` · `icon-512.png` (`tools/make_jaeyunworkout_icons.py`로 생성).
 
 ## 배포

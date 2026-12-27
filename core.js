@@ -11,6 +11,34 @@ var REST_OPTS = [30, 45, 60, 75, 90, 120];
 var DUMBBELL_KG = 7.5;
 var MUSCLE_COLOR = { '가슴': '#f472b6', '등': '#60a5fa', '어깨': '#fbbf24', '팔': '#a78bfa', '하체': '#fb923c', '코어': '#2dd4bf', '전신': '#cbd5e1' };
 
+/* ---------- 인라인 SVG 아이콘 (유니코드 기호 대체 — 폰트 환경에서 빈 칸 방지) ---------- */
+var ICON_PATHS = {
+  menu: '<path d="M4 6h16M4 12h16M4 18h16"/>',
+  x: '<path d="M6 6l12 12M18 6L6 18"/>',
+  panel: '<rect x="3" y="4" width="18" height="16" rx="2"/><path d="M9.5 4v16"/>',
+  gear: '<circle cx="12" cy="12" r="3.2"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/>',
+  cloud: '<path d="M18 10h-1.26A8 8 0 1 0 9 20h9a5 5 0 0 0 0-10z"/>',
+  chevD: '<path d="M6 9l6 6 6-6"/>',
+  chevL: '<path d="M15 6l-6 6 6 6"/>',
+  chevR: '<path d="M9 6l6 6-6 6"/>',
+  check: '<path d="M4 12.5l5 5L20 6.5"/>',
+  up: '<path d="M12 19V5M5 12l7-7 7 7"/>',
+  down: '<path d="M12 5v14M19 12l-7 7-7-7"/>',
+  download: '<path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4M7 10l5 5 5-5M12 15V3"/>',
+  upload: '<path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4M17 8l-5-5-5 5M12 3v12"/>',
+  ext: '<path d="M7 17L17 7M8 7h9v9"/>',
+  arrowR: '<path d="M4 12h16M14 6l6 6-6 6"/>',
+  ban: '<circle cx="12" cy="12" r="9"/><path d="M5.6 5.6l12.8 12.8"/>',
+  alert: '<path d="M10.3 3.9L1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0zM12 9v4M12 17h.01"/>',
+  info: '<circle cx="12" cy="12" r="9"/><path d="M12 16v-4M12 8h.01"/>',
+  chart: '<path d="M3 3v18h18M7 15l4-5 3 3 5-7"/>'
+};
+function icon(name, size) {
+  var sz = size || 16;
+  return '<svg class="ic" viewBox="0 0 24 24" width="' + sz + '" height="' + sz + '" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + (ICON_PATHS[name] || '') + '</svg>';
+}
+
+
 /* ---------- 운동 도감 (전부 맨몸 · 덤벨 · 치닝디핑 · 악력기) ---------- */
 var EXERCISES = [
 
@@ -174,18 +202,15 @@ var YT_SEARCH_HREF = 'https://www.youtube.com/';
 function ytBtnHTML(ex) {
   var href = ex ? YT_HREFS[ex.id] : null;
   if (href) {
-    var label = href.indexOf('search_query=') > 0 ? '유튜브에서 자세 검색 ↗' : '자세 영상 바로 보기 ↗';
-    return '<a href="' + href + '" class="ytbtn" data-yt="' + esc(ex.id) + '">' + label + '</a>';
+    var label = href.indexOf('search_query=') > 0 ? '유튜브에서 자세 검색' : '자세 영상 바로 보기';
+    return '<a href="' + href + '" class="ytbtn" data-yt="' + esc(ex.id) + '">' + label + icon('ext', 14) + '</a>';
   }
-  return '<a href="' + YT_SEARCH_HREF + '" class="ytbtn" data-yt="search">유튜브에서 검색하기 ↗</a>' +
+  return '<a href="' + YT_SEARCH_HREF + '" class="ytbtn" data-yt="search">유튜브에서 검색하기' + icon('ext', 14) + '</a>' +
     '<p class="ythint">직접 추가한 운동이에요. 유튜브에서 운동 이름을 그대로 검색해 보세요.</p>';
 }
-function artTipHTML(ex, withExcl) {
-  var out = '<p class="tip">' + esc(ex.tip) + '</p>' + ytBtnHTML(ex);
-  if (withExcl && ex && ex.id) {
-    out += '<div class="tipact"><button class="mini quietbtn" type="button" data-act="exclToggle" data-ex="' + esc(ex.id) + '">' + (isExcluded(ex.id) ? '제외 해제하기' : '이 운동 제외하기') + '</button></div>';
-  }
-  return out;
+function artTipHTML(ex) {
+  /* 제외 버튼은 카드 하단 exfoot의 '영구 제외' 하나로만 둔다 (상세 패널 중복 제거) */
+  return '<p class="tip">' + esc(ex.tip) + '</p>' + ytBtnHTML(ex);
 }
 function equipTag(eq) {
   return '<span class="tag' + (eq === '악력기' ? ' eq-grip' : '') + '">' + esc(eq) + '</span>';
