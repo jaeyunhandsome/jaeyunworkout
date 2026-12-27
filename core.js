@@ -4,7 +4,7 @@
  * app.js보다 먼저 실행된다. */
 'use strict';
 
-var TABS = ['today', 'routines', 'library', 'history', 'settings'];
+var TABS = ['today', 'routines', 'library', 'history', 'coach', 'settings'];
 var MUSCLES = ['전체', '가슴', '등', '어깨', '팔', '하체', '코어', '전신'];
 var EQUIPS = ['전체', '맨몸', '덤벨', '치닝디핑', '악력기'];
 var REST_OPTS = [30, 45, 60, 75, 90, 120];
@@ -835,6 +835,128 @@ var DEFAULT_SEED = {
  * - 내보내기: { app: 'JaeyunWorkout', schema: 1, exportedAt, data: { routines, customEx, excluded, goal, restSec, active, logs, prs } }
  * - 비밀 키·계정 정보·Firebase 설정은 들어가지 않는다.
  * - 가져오기: sanitizeSnapshot으로 모든 필드를 검증·보정해 잘못된 파일로도 앱이 깨지지 않는다. */
+
+/* ============================================================ 기록 분석 (순수 로직)
+ * 회복 추적 · 주간 볼륨 · 부위별 세트 분포 · 연속 운동일.
+ * 전부 기존 운동 기록(logs)에서 파생 계산만 한다 — 새 저장 키·스키마 변경 없음.
+ * log 형태: { ts, routine, dur, sets, vol, ex: [{ exId, name, muscle, equip, type, sets: [{w, r}] }] } */
+var JWStats = (function () {
+  var MUSCLE_LIST = ['가슴', '등', '어깨', '팔', '하체', '코어', '전신'];
+  var HOUR = 3600000, DAY = 86400000;
+
+  function logVol(l) {
+    if (l && typeof l.vol === 'number' && isFinite(l.vol)) return l.vol;
+    var v = 0;
+    ((l && l.ex) || []).forEach(function (en) {
+      (en.sets || []).forEach(function (st) { v += (Number(st.w) || 0) * (Number(st.r) || 0); });
+    });
+    return v;
+  }
+  function exSets(en) { return (en && Array.isArray(en.sets)) ? en.sets.length : 0; }
+
+  /* 부위별 회복: 마지막으로 그 부위를 운동한 세션의 세트 수로 필요 회복 시간(48~72시간)을 정한다.
+   * 4세트 이하 48시간, 세트가 늘수록 +3시간, 12세트 이상 72시간 상한. */
+  function recoveryHours(sets) {
+    var n = Number(sets) || 0;
+    if (n <= 4) return 48;
+    if (n >= 12) return 72;
+    return 48 + (n - 4) * 3;
+  }
+  function recovery(logs, nowTs) {
+    var now = Number(nowTs) || Date.now();
+    var last = {}; /* muscle -> { ts, sets } */
+    (Array.isArray(logs) ? logs : []).forEach(function (l) {
+      if (!l || typeof l.ts !== 'number') return;
+      var per = {};
+      (l.ex || []).forEach(function (en) {
+        if (!en || MUSCLE_LIST.indexOf(en.muscle) < 0) return;
+        per[en.muscle] = (per[en.muscle] || 0) + exSets(en);
+      });
+      Object.keys(per).forEach(function (m) {
+        if (!per[m]) return;
+        if (!last[m] || l.ts > last[m].ts) last[m] = { ts: l.ts, sets: per[m] };
+        else if (l.ts === last[m].ts) last[m].sets += per[m];
+      });
+    });
+    return MUSCLE_LIST.map(function (m) {
+      var rec = last[m];
+      if (!rec) return { muscle: m, status: 'none', pct: 100, lastTs: 0, sets: 0, needHours: 0, remainHours: 0, elapsedHours: 0 };
+      var need = recoveryHours(rec.sets);
+      var elapsed = Math.max(0, (now - rec.ts) / HOUR);
+      var pct = Math.min(100, Math.round(elapsed / need * 100));
+      var remain = Math.max(0, Math.ceil(need - elapsed));
+      return {
+        muscle: m, status: pct >= 100 ? 'ready' : 'recovering', pct: pct,
+        lastTs: rec.ts, sets: rec.sets, needHours: need, remainHours: remain,
+        elapsedHours: Math.floor(elapsed)
+      };
+    });
+  }
+
+  /* 최근 N주(월요일 시작) 주간 볼륨·세트·횟수. 오래된 주부터 반환. */
+  function weeklyVolume(logs, nowTs, weeks) {
+    var n = Math.max(1, Math.min(26, parseInt(weeks, 10) || 8));
+    var now = new Date(Number(nowTs) || Date.now());
+    var thisMonday = weekStart(now).getTime();
+    var out = [];
+    for (var i = n - 1; i >= 0; i--) {
+      var start = thisMonday - i * 7 * DAY;
+      var d = new Date(start);
+      out.push({ startTs: start, label: (d.getMonth() + 1) + '/' + d.getDate(), vol: 0, sets: 0, count: 0, current: i === 0 });
+    }
+    (Array.isArray(logs) ? logs : []).forEach(function (l) {
+      if (!l || typeof l.ts !== 'number') return;
+      var idx = Math.floor((weekStart(new Date(l.ts)).getTime() - out[0].startTs) / (7 * DAY));
+      if (idx < 0 || idx >= n) return;
+      out[idx].vol += logVol(l);
+      out[idx].sets += Number(l.sets) || 0;
+      out[idx].count += 1;
+    });
+    out.forEach(function (w) { w.vol = Math.round(w.vol); });
+    return out;
+  }
+
+  /* 부위별 세트 분포 (sinceTs 이후만; 0이면 전체). 세트 많은 순. */
+  function muscleDistribution(logs, sinceTs) {
+    var since = Number(sinceTs) || 0;
+    var per = {}, total = 0;
+    MUSCLE_LIST.forEach(function (m) { per[m] = 0; });
+    (Array.isArray(logs) ? logs : []).forEach(function (l) {
+      if (!l || typeof l.ts !== 'number' || l.ts < since) return;
+      (l.ex || []).forEach(function (en) {
+        if (!en || MUSCLE_LIST.indexOf(en.muscle) < 0) return;
+        var n = exSets(en);
+        per[en.muscle] += n;
+        total += n;
+      });
+    });
+    var rows = MUSCLE_LIST.map(function (m) {
+      return { muscle: m, sets: per[m], pct: total ? Math.round(per[m] / total * 100) : 0 };
+    }).filter(function (r) { return r.sets > 0; });
+    rows.sort(function (a, b) { return b.sets - a.sets; });
+    return { total: total, rows: rows };
+  }
+
+  /* 연속 운동일: 오늘 운동했으면 오늘부터, 아니면 어제부터 거꾸로 센다. */
+  function streakDays(logs, nowTs) {
+    var days = {};
+    (Array.isArray(logs) ? logs : []).forEach(function (l) {
+      if (l && typeof l.ts === 'number') days[dateKey(new Date(l.ts))] = 1;
+    });
+    var cur = new Date(Number(nowTs) || Date.now());
+    cur = new Date(cur.getFullYear(), cur.getMonth(), cur.getDate());
+    if (!days[dateKey(cur)]) cur.setDate(cur.getDate() - 1);
+    var n = 0;
+    while (days[dateKey(cur)]) { n++; cur.setDate(cur.getDate() - 1); }
+    return n;
+  }
+
+  return {
+    MUSCLE_LIST: MUSCLE_LIST, recoveryHours: recoveryHours, recovery: recovery,
+    weeklyVolume: weeklyVolume, muscleDistribution: muscleDistribution, streakDays: streakDays
+  };
+})();
+
 var JWBackup = (function () {
   var APP = 'JaeyunWorkout';
   var SCHEMA = 1;
