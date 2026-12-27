@@ -489,6 +489,19 @@
   }
   .settings-gear:hover { color: var(--text); }
   .settings-gear.on { color: var(--purple); background: var(--purple-soft); border-color: var(--purple-line); }
+  body.sidebar-collapse-off .sidebar-toggle { display: none !important; }
+  .setting-row { display: flex; align-items: center; gap: 14px; }
+  .setting-meta { flex: 1 1 auto; min-width: 0; display: flex; flex-direction: column; gap: 3px; }
+  .setting-label { font-size: 14.5px; font-weight: 700; }
+  .switch {
+    appearance: none; flex: 0 0 auto; width: 52px; height: 32px; padding: 3px;
+    border: 1px solid var(--line); border-radius: 999px; background: var(--panel);
+    cursor: pointer; display: inline-flex; align-items: center; justify-content: flex-start;
+    transition: background .15s, border-color .15s;
+  }
+  .switch-knob { width: 24px; height: 24px; border-radius: 50%; background: var(--quiet); transition: transform .15s, background .15s; }
+  .switch.on { background: var(--purple-soft); border-color: var(--purple-line); }
+  .switch.on .switch-knob { transform: translateX(20px); background: var(--purple); }
   .sb-sync {
     display: none; align-items: center; gap: 8px; width: 100%;
     margin-top: auto; padding: 10px; min-height: 44px;

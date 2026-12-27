@@ -1877,6 +1877,7 @@ function onDocClick(e) {
     case 'exclPickerToggle': exclPickerToggle(); break;
     case 'exclMuscle': exclSetMuscle(actEl.getAttribute('data-v')); break;
     case 'sidebar-toggle': toggleSidebar(); break;
+    case 'sidebar-collapse-toggle': setSidebarCollapseEnabled(!isSidebarCollapseEnabled()); break;
     case 'sync-sign-in': fbSyncSignIn(); break;
     case 'sync-sign-out': fbSyncSignOut(); break;
     case 'sync-now': fbSyncManualSync(); break;
@@ -2008,7 +2009,7 @@ function init() {
   loadSaved();
   loadCoachState();
   bindEvents();
-  applySidebarCollapsed(isSidebarCollapsed());
+  applySidebar();
   renderAll();
   renderCoach();
   setTab('today');
@@ -2036,18 +2037,33 @@ function notifyLocalWrite(key) {
 /* ============================================================ 사이드바 접기/펼치기 (PC ≥900px)
  * jaeyunstudy/jaeyunai와 같은 방식: body.sidebar-collapsed + localStorage.jw_sidebar_collapsed. 모바일(<900px)은 영향 없음. */
 function isSidebarCollapsed() { return lsGet('jw_sidebar_collapsed') === '1'; }
-function applySidebarCollapsed(collapsed) {
-  try { if (document.body && document.body.classList) document.body.classList.toggle('sidebar-collapsed', !!collapsed); } catch (e) {}
+function isSidebarCollapseEnabled() { return lsGet('jw_sidebar_collapse_enabled') !== '0'; }
+function applySidebar() {
+  var enabled = isSidebarCollapseEnabled();
+  var collapsed = enabled && isSidebarCollapsed();
+  try {
+    if (document.body && document.body.classList) {
+      document.body.classList.toggle('sidebar-collapsed', collapsed);
+      document.body.classList.toggle('sidebar-collapse-off', !enabled);
+    }
+  } catch (e) {}
   var open = el('sidebarOpenBtn');
   if (open) open.setAttribute('aria-expanded', collapsed ? 'false' : 'true');
   var close = el('sidebarCloseBtn');
   if (close) close.setAttribute('aria-expanded', collapsed ? 'false' : 'true');
+  state.sidebarCollapsed = collapsed;
 }
 function toggleSidebar() {
+  if (!isSidebarCollapseEnabled()) return;
   var next = !isSidebarCollapsed();
   try { localStorage.setItem('jw_sidebar_collapsed', next ? '1' : '0'); } catch (e) {}
-  state.sidebarCollapsed = next;
-  applySidebarCollapsed(next);
+  applySidebar();
+}
+function setSidebarCollapseEnabled(enabled) {
+  try { localStorage.setItem('jw_sidebar_collapse_enabled', enabled ? '1' : '0'); } catch (e) {}
+  applySidebar();
+  renderSettings();
+  toast(enabled ? '사이드바 접기를 켰어요' : '사이드바를 고정 표시해요');
 }
 
 /* ============================================================ 스냅샷 · 로컬 반영
@@ -2106,6 +2122,12 @@ function applyLocalSnapshot(snap) {
 /* ============================================================ JSON 백업 / 복원 UI */
 function renderSettings() {
   fbSyncRender();
+  var sw = el('sidebarCollapseToggle');
+  if (sw) {
+    var on = isSidebarCollapseEnabled();
+    sw.classList.toggle('on', on);
+    sw.setAttribute('aria-checked', on ? 'true' : 'false');
+  }
   var m = el('backupMsg');
   if (m) m.textContent = state.backupMsg || '';
 }
