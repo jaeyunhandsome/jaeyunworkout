@@ -14,7 +14,7 @@
 <link rel="icon" href="./favicon-32.png" sizes="32x32" type="image/png">
 <link rel="apple-touch-icon" href="./apple-touch-icon.png">
 <link rel="manifest" href="./manifest.webmanifest">
-<link rel="stylesheet" href="./styles.css?v=9">
+<link rel="stylesheet" href="./styles.css?v=10">
 </head>
 <body>
 <a class="skip-link" href="#main">본문으로 건너뛰기</a>
@@ -70,17 +70,20 @@
         <div class="chiprow" id="restChips"></div>
       </div>
     </div>
+    <div id="todayBanner"></div>
     <div class="panel recoverypanel" id="recoveryPanel">
       <div class="subhead"><span>💪 근육 회복</span><span class="quiet" id="recoverySummary"></span></div>
       <div id="recoveryBody"></div>
     </div>
     <p class="equipnote">보유 장비 · 덤벨 7.5kg×2 · 치닝디핑 · 악력기 — 덤벨 무게는 한 개 기준, 기본 7.5kg으로 채워 둬요.</p>
     <button class="excljump" id="exclJump" type="button" data-act="gotoLibraryExcl" hidden></button>
+    <div id="warmupBox"></div>
     <div id="exList" class="exlist"></div>
     <div class="addwrap" id="addWrap" hidden>
       <button class="btn ghost wide" id="addExBtn" type="button" data-act="togglePicker">+ 운동 추가</button>
       <div id="addPicker" class="picker" hidden></div>
     </div>
+    <div id="memoBox"></div>
     <p class="equipnote" id="startHint">시작 전 미리보기예요. 준비되면 아래 <b>운동 시작</b>을 누르세요. 타이머는 시작을 누를 때부터 흘러요.</p>
     <button class="btn primary wide startbtn" id="startBtn" type="button" data-act="startSession">운동 시작</button>
     <div class="sessctl" id="sessionCtl" hidden>
@@ -145,6 +148,7 @@
         <button class="btn primary" type="button" data-act="saveRoutine">저장</button>
       </div>
     </div>
+    <div class="panel" id="schedulePanel"><div class="subhead"><span>🗓 요일별 스케줄</span><span class="quiet">오늘 탭에 자동 추천</span></div><div id="scheduleBody"></div></div>
     <div id="routineList" class="stack"></div>
   </section>
 
@@ -221,6 +225,8 @@
       <div class="subhead"><span>부위별 세트 분포</span><span class="quiet">최근 4주</span></div>
       <div id="muscleDist"></div>
     </div>
+    <div class="panel"><div class="subhead"><span>🗓 월간 캘린더</span><span class="quiet" id="calTitle"></span></div><div id="calBody"></div><p class="hint" id="calDayInfo"></p></div>
+    <div class="panel"><div class="subhead"><span>⚖️ 체중 · 체성분</span><span class="quiet" id="bodySummary"></span></div><div id="bodyBody"></div></div>
     <div class="sec-head"><h2>최고 기록</h2></div>
     <div class="prlist" id="prList"></div>
     <div class="sec-head"><h2>운동 기록</h2></div>
@@ -316,6 +322,19 @@
       </div>
     </div>
 
+    <div class="sec-head"><h2>운동 중</h2></div>
+    <div class="panel">
+      <div class="setting-row" data-act="notify-toggle" title="눌러서 켜고 끄기">
+        <div class="setting-head"><span class="setting-label">휴식 종료 알림</span>
+        <button type="button" id="notifyToggle" class="switch" role="switch" aria-checked="false" data-act="notify-toggle" aria-label="휴식 종료 알림"><span class="switch-knob" aria-hidden="true"></span></button></div>
+        <span class="hint">다른 앱을 보거나 화면이 꺼져 있어도 휴식이 끝나면 알림으로 알려줘요. 브라우저 알림 권한이 필요해요.</span>
+      </div>
+      <div class="setting-row" data-act="wakelock-toggle" title="눌러서 켜고 끄기">
+        <div class="setting-head"><span class="setting-label">운동 중 화면 켜짐 유지</span>
+        <button type="button" id="wakeToggle" class="switch" role="switch" aria-checked="false" data-act="wakelock-toggle" aria-label="운동 중 화면 켜짐 유지"><span class="switch-knob" aria-hidden="true"></span></button></div>
+        <span class="hint">운동 세션과 휴식 타이머가 도는 동안 화면이 꺼지지 않게 해요. 이 기기에만 저장돼요.</span>
+      </div>
+    </div>
     <div class="sec-head"><h2>백업 · 복원</h2></div>
     <div class="panel" id="backupPanel">
       <p class="hint">루틴·맞춤 설계·제외 운동·운동 기록·최고 기록을 JSON 파일 하나로 내보내요. 다른 브라우저나 새 기기에 되돌릴 수 있어요. 계정 정보·비밀 키·AI 코치 API 키와 대화는 들어가지 않아요.</p>
@@ -437,7 +456,7 @@
 </div>
 
 <noscript><p style="padding:24px;color:#eef2f7;background:#090c10">JaeyunWorkout는 JavaScript가 필요해요. 브라우저에서 JavaScript를 켜 주세요.</p></noscript>
-<script src="./core.js?v=9"></script>
-<script src="./app.js?v=9"></script>
+<script src="./core.js?v=10"></script>
+<script src="./app.js?v=10"></script>
 </body>
 </html>
