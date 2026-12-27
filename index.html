@@ -83,6 +83,7 @@
       <button class="btn ghost wide" id="addExBtn" type="button" data-act="togglePicker">+ 운동 추가</button>
       <div id="addPicker" class="picker" hidden></div>
     </div>
+    <div id="stretchBox"></div>
     <div id="memoBox"></div>
     <p class="equipnote" id="startHint">시작 전 미리보기예요. 준비되면 아래 <b>운동 시작</b>을 누르세요. 타이머는 시작을 누를 때부터 흘러요.</p>
     <button class="btn primary wide startbtn" id="startBtn" type="button" data-act="startSession">운동 시작</button>
@@ -172,7 +173,7 @@
       </div>
     </div>
     <div class="cfield">
-      <input class="text" id="libSearch" type="search" placeholder="운동 검색 (예: 풀업, 코어)" autocomplete="off" aria-label="운동 검색">
+      <input class="text" id="libSearch" type="search" data-field="libQ" placeholder="운동 검색 (예: 풀업, 코어)" autocomplete="off" aria-label="운동 검색">
     </div>
     <div class="chiprow" id="libMuscleChips"></div>
     <div class="chiprow" id="libEquipChips"></div>
@@ -283,7 +284,7 @@
       <div id="syncAuthBox" class="sync-auth-box" aria-label="Google 계정"></div>
       <div id="syncConflictBox" class="sync-conflict" hidden></div>
       <p id="syncSizeWarn" class="hint sync-warn" hidden></p>
-      <p class="hint">같은 Google 계정으로 폰·PC에서 로그인하면 루틴·맞춤 설계·제외 운동·운동 기록이 실시간으로 동기화돼요. 동기화 데이터는 내 계정(uid) 전용 경로(<code>users/{uid}/jaeyunworkout/state</code>, 청크 <code>users/{uid}/jaeyunworkout_chunks/c_0…</code>)에만 저장돼요. jaeyunstudy·jaeyunai 데이터와 섞이지 않아요.</p>
+      <p class="hint">☁ 같은 Google 계정으로 폰·PC에서 로그인하면 루틴·맞춤 설계·제외 운동·운동 기록이 실시간으로 동기화돼요. 동기화 데이터는 내 계정(uid) 전용 경로(<code>users/{uid}/jaeyunworkout/state</code>, 청크 <code>users/{uid}/jaeyunworkout_chunks/c_0…</code>)에만 저장돼요. jaeyunstudy·jaeyunai 데이터와 섞이지 않아요.</p>
       <details class="guide sync-advanced" id="syncAdvanced">
         <summary>고급: 다른 Firebase 프로젝트로 바꾸기 · Firestore 규칙</summary>
         <div class="guide-body">
