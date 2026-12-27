@@ -1076,7 +1076,7 @@ function exerciseCardHTML(en) {
   h += '<button class="mini" type="button" data-act="addSet" data-ex="' + esc(en.exId) + '">+ 세트 추가</button>';
   h += '<button class="mini quietbtn iconbtn" type="button" data-act="moveUp" data-ex="' + esc(en.exId) + '" aria-label="위로 이동">' + icon('up', 16) + '</button>';
   h += '<button class="mini quietbtn iconbtn" type="button" data-act="moveDown" data-ex="' + esc(en.exId) + '" aria-label="아래로 이동">' + icon('down', 16) + '</button>';
-  h += '<button class="mini quietbtn' + (en.super ? ' on' : '') + '" type="button" data-act="superToggle" data-ex="' + esc(en.exId) + '">' + (en.super ? '슈퍼세트 풀기' : '다음과 슈퍼세트') + '</button>';
+  h += '<button class="mini quietbtn superbtn' + (en.super ? ' on' : '') + '" type="button" data-act="superToggle" data-ex="' + esc(en.exId) + '" aria-label="' + (en.super ? '슈퍼세트 풀기' : '다음 운동과 슈퍼세트') + '" title="' + (en.super ? '슈퍼세트 풀기' : '다음 운동과 슈퍼세트로 묶기') + '"><span class="btn-full">' + (en.super ? '슈퍼세트 풀기' : '다음과 슈퍼세트') + '</span><span class="btn-short" aria-hidden="true">' + (en.super ? '풀기' : '슈퍼세트') + '</span></button>';
   h += '</div><div class="exfoot-row">';
   h += '<button class="mini quietbtn" type="button" data-act="exclToggle" data-ex="' + esc(en.exId) + '" title="앞으로 모든 루틴에서 제외해요">영구 제외</button>';
   h += '<button class="mini quietbtn" type="button" data-act="removeEx" data-ex="' + esc(en.exId) + '" title="오늘 운동에서만 빼요">오늘만 빼기</button>';
