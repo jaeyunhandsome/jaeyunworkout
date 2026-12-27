@@ -956,7 +956,7 @@ function renderExcluded() {
   var jEl = el('exclJump');
   if (jEl) {
     jEl.hidden = !cnt;
-    jEl.innerHTML = cnt ? '🚫 제외 <b>' + cnt + '</b>개 · 도감에서 관리 →' : '';
+    jEl.innerHTML = cnt ? '<span>🚫 제외 <b>' + cnt + '</b>개 · 도감에서 관리 →</span>' : '';
   }
   ['excl', 'goalExcl'].forEach(function (p) {
     var cEl = el(p + 'Chips');
