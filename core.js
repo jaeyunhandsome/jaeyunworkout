@@ -996,12 +996,19 @@ var JWBackup = (function () {
         sets.push({ w: Math.max(0, Number(st.w) || 0), r: clampInt(st.r, 0, 999, 0) });
       });
       if (!sets.length) return;
-      ex.push({ exId: en.exId, name: String(en.name || en.exId), muscle: String(en.muscle || ''), equip: String(en.equip || ''), type: en.type === 'time' ? 'time' : 'reps', sets: sets });
+      var eo = { exId: en.exId, name: String(en.name || en.exId), muscle: String(en.muscle || ''), equip: String(en.equip || ''), type: en.type === 'time' ? 'time' : 'reps', sets: sets };
+      if (en.rpe != null && isFinite(Number(en.rpe))) eo.rpe = Math.max(1, Math.min(10, Number(en.rpe)));
+      if (en.fail) eo.fail = true;
+      ex.push(eo);
     });
     if (!ex.length) return null;
     var setsN = 0, vol = 0;
     ex.forEach(function (en) { setsN += en.sets.length; en.sets.forEach(function (st) { vol += (st.w || 0) * (st.r || 0); }); });
-    return { ts: Math.floor(l.ts), routineId: String(l.routineId || ''), routine: String(l.routine || '운동'), dur: Math.max(0, Number(l.dur) || 0), sets: setsN, vol: vol, ex: ex };
+    var out = { ts: Math.floor(l.ts), routineId: String(l.routineId || ''), routine: String(l.routine || '운동'), dur: Math.max(0, Number(l.dur) || 0), sets: setsN, vol: vol, ex: ex };
+    if (typeof l.memo === 'string' && l.memo.trim()) out.memo = l.memo.trim().slice(0, 500);
+    if (Array.isArray(l.pain)) { var pn = l.pain.filter(function (m) { return MUSCLES.indexOf(m) >= 1; }); if (pn.length) out.pain = pn; }
+    if (l.warmup) out.warmup = true;
+    return out;
   }
   function cleanPr(p, exId) {
     if (!isObj(p) || typeof exId !== 'string' || !exId) return null;
@@ -1019,13 +1026,25 @@ var JWBackup = (function () {
         if (!isObj(st)) { ok = false; return; }
         sets.push({ w: Math.max(0, Number(st.w) || 0), r: clampInt(st.r, 0, 999, 0), done: !!st.done });
       });
-      exercises.push({ exId: en.exId, name: String(en.name || en.exId), muscle: String(en.muscle || ''), equip: String(en.equip || ''), type: en.type === 'time' ? 'time' : 'reps', sets: sets });
+      var xo = { exId: en.exId, name: String(en.name || en.exId), muscle: String(en.muscle || ''), equip: String(en.equip || ''), type: en.type === 'time' ? 'time' : 'reps', sets: sets };
+      if (en.rpe != null && isFinite(Number(en.rpe))) xo.rpe = Math.max(1, Math.min(10, Number(en.rpe)));
+      if (en.fail) xo.fail = true;
+      if (typeof en.super === 'string' && en.super) xo.super = en.super.slice(0, 8);
+      exercises.push(xo);
     });
     if (!ok || !exercises.length) return null;
+    var cleanChk = function (arr) {
+      if (!Array.isArray(arr)) return [];
+      return arr.filter(function (it) { return isObj(it) && typeof it.name === 'string' && it.name; })
+        .slice(0, 12).map(function (it) { return { name: String(it.name).slice(0, 60), done: !!it.done }; });
+    };
     return {
       routineId: String(ac.routineId || ''), routineName: String(ac.routineName || '운동'),
       startedAt: Number(ac.startedAt) || 0, elapsedMs: Math.max(0, Number(ac.elapsedMs) || 0),
       paused: !!ac.paused, resumedAt: (ac.resumedAt != null && isFinite(Number(ac.resumedAt))) ? Number(ac.resumedAt) : null,
+      memo: typeof ac.memo === 'string' ? ac.memo.slice(0, 500) : '',
+      pain: Array.isArray(ac.pain) ? ac.pain.filter(function (m) { return MUSCLES.indexOf(m) >= 1; }) : [],
+      warmup: cleanChk(ac.warmup), stretch: cleanChk(ac.stretch),
       exercises: exercises
     };
   }
@@ -1068,7 +1087,26 @@ var JWBackup = (function () {
       else if (c.score > prs[pSeen[c.exId]].score) prs[pSeen[c.exId]] = c;
     });
     prs.sort(function (a, b) { return (b.ts || 0) - (a.ts || 0); });
-    return { ok: true, error: '', snapshot: { routines: routines, customEx: customEx, excluded: excluded, goal: goal, restSec: restSec, active: active, logs: logs, prs: prs } };
+    var body = [], bSeen = {};
+    (Array.isArray(d.body) ? d.body : []).forEach(function (b) {
+      if (!isObj(b) || typeof b.date !== 'string' || !/^\d{4}-\d{2}-\d{2}$/.test(b.date)) return;
+      var kg = Number(b.kg);
+      if (!isFinite(kg) || kg < 20 || kg > 300) return;
+      var bo = { date: b.date, kg: Math.round(kg * 10) / 10 };
+      var fat = Number(b.fat);
+      if (b.fat != null && isFinite(fat) && fat >= 1 && fat <= 70) bo.fat = Math.round(fat * 10) / 10;
+      if (bSeen[b.date] === undefined) { bSeen[b.date] = body.length; body.push(bo); }
+      else body[bSeen[b.date]] = bo;
+    });
+    body.sort(function (a, b) { return a.date < b.date ? -1 : 1; });
+    var schedule = {};
+    if (isObj(d.schedule)) {
+      for (var di = 0; di < 7; di++) {
+        var sv = d.schedule[String(di)];
+        if (typeof sv === 'string' && sv) schedule[String(di)] = sv.slice(0, 60);
+      }
+    }
+    return { ok: true, error: '', snapshot: { routines: routines, customEx: customEx, excluded: excluded, goal: goal, restSec: restSec, active: active, logs: logs, prs: prs, body: body, schedule: schedule } };
   }
 
   function build(snap) {
@@ -1083,7 +1121,9 @@ var JWBackup = (function () {
         restSec: Number(s.restSec) || 60,
         active: s.active ? clone(s.active) : null,
         logs: clone(s.logs || []),
-        prs: clone(s.prs || [])
+        prs: clone(s.prs || []),
+        body: clone(s.body || []),
+        schedule: clone(s.schedule || {})
       }
     };
   }

@@ -810,3 +810,63 @@
     resize: vertical; line-height: 1.5;
   }
   .coach-input-row .btn { flex: 0 0 auto; min-height: 48px; }
+
+  /* ---------- v10: 과부하·RPE·슈퍼세트·워밍업·메모·스케줄·캘린더·체중 ---------- */
+  .banner { border: 1px solid var(--line); border-radius: 16px; padding: 10px 14px; font-size: 13.5px; line-height: 1.55; background: var(--card); margin-bottom: 12px; }
+  .banner.warn { border-color: rgba(248, 113, 113, .45); background: rgba(248, 113, 113, .08); }
+  .banner.rec { border-color: var(--purple-line); background: var(--purple-soft); }
+  .banner .mini { margin-left: 6px; }
+  .overload { margin: 8px 0 0; font-size: 12.5px; color: var(--purple); background: var(--purple-soft); border: 1px solid var(--purple-line); border-radius: 10px; padding: 6px 10px; line-height: 1.5; }
+  .rperow { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; margin-top: 10px; }
+  .rpelabel { font-size: 12px; color: var(--quiet); font-weight: 600; margin-right: 2px; }
+  .rpechip { min-width: 40px; min-height: 36px; justify-content: center; }
+  .failchip.on { background: rgba(248, 113, 113, .14); border-color: rgba(248, 113, 113, .5); color: var(--danger); }
+  .excard.super { border-left: 3px solid var(--purple); }
+  .super-tag { color: var(--purple); border-color: var(--purple-line); background: var(--purple-soft); }
+  .mini.on { color: var(--purple); border-color: var(--purple-line); }
+  .chkpanel, .memopanel { margin-bottom: 12px; }
+  .chklist { display: flex; flex-direction: column; gap: 6px; margin-top: 8px; }
+  .chkitem { appearance: none; display: flex; align-items: center; gap: 10px; text-align: left; background: var(--panel); border: 1px solid var(--line); border-radius: 12px; color: var(--text); font-size: 13.5px; min-height: 42px; padding: 8px 12px; cursor: pointer; }
+  .chkitem:disabled { cursor: default; opacity: .75; }
+  .chkitem.on { color: var(--quiet); }
+  .chkitem.on span:last-child { text-decoration: line-through; }
+  .chkbox { flex: 0 0 auto; width: 22px; height: 22px; border-radius: 7px; border: 1.5px solid var(--line); display: inline-flex; align-items: center; justify-content: center; font-size: 13px; color: var(--on-purple); }
+  .chkitem.on .chkbox { background: var(--purple); border-color: var(--purple); }
+  .memoinput { width: 100%; height: auto; min-height: 48px; padding: 10px 12px; resize: vertical; line-height: 1.5; font-size: 16px; }
+  .memopanel .field-label { margin-top: 10px; }
+  .pain-on { background: rgba(248, 113, 113, .14) !important; border-color: rgba(248, 113, 113, .5) !important; color: var(--danger) !important; }
+  .schedgrid { display: grid; grid-template-columns: repeat(auto-fit, minmax(118px, 1fr)); gap: 8px; margin-top: 8px; }
+  .schedday { display: flex; flex-direction: column; gap: 6px; font-size: 13px; font-weight: 600; color: var(--quiet); background: var(--panel); border: 1px solid var(--line); border-radius: 14px; padding: 10px; min-width: 0; }
+  .schedday.today { border-color: var(--purple-line); color: var(--purple); }
+  .schedday select { width: 100%; min-height: 40px; font-size: 14px; }
+  .exhist { margin-top: 10px; }
+  .histrow { display: flex; align-items: center; gap: 8px; padding: 4px 0; font-size: 12.5px; }
+  .histdate { flex: 0 0 74px; color: var(--quiet); white-space: nowrap; }
+  .histbar { flex: 1 1 auto; height: 10px; background: var(--panel); border-radius: 999px; overflow: hidden; min-width: 40px; }
+  .histbar i { display: block; height: 100%; background: var(--purple); border-radius: 999px; }
+  .histval { flex: 0 1 auto; color: var(--text); text-align: right; }
+  .calnav { display: flex; gap: 8px; margin: 8px 0; flex-wrap: wrap; }
+  .calgrid { display: grid; grid-template-columns: repeat(7, 1fr); gap: 4px; }
+  .calhead span { text-align: center; font-size: 12px; color: var(--quiet); font-weight: 700; padding: 4px 0; }
+  .calday { appearance: none; position: relative; border: 1px solid transparent; background: var(--panel); color: var(--quiet); border-radius: 10px; min-height: 42px; font-size: 13px; cursor: pointer; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; }
+  .calday.empty { background: transparent; cursor: default; }
+  .calday i { width: 6px; height: 6px; border-radius: 50%; background: var(--purple); }
+  .calday.lvl1 { color: var(--text); background: rgba(167, 139, 250, .10); }
+  .calday.lvl2 { color: var(--text); background: rgba(167, 139, 250, .22); }
+  .calday.lvl3 { color: var(--on-purple); background: var(--purple); font-weight: 700; }
+  .calday.lvl3 i { background: var(--on-purple); }
+  .calday.today { border-color: var(--purple); }
+  .calday.sel { outline: 2px solid var(--purple); outline-offset: 1px; }
+  .bodyform { display: flex; gap: 8px; flex-wrap: wrap; align-items: flex-end; margin-top: 8px; }
+  .bodyform .cfield { flex: 1 1 110px; min-width: 0; }
+  .bodyform input { width: 100%; min-height: 44px; font-size: 16px; }
+  .bodychart { margin-top: 12px; }
+  .bodylist { margin-top: 8px; }
+  .prbtn { appearance: none; width: 100%; background: transparent; border: 0; border-bottom: 1px solid var(--line); color: var(--text); font: inherit; cursor: pointer; text-align: left; }
+  .logmemo { font-size: 13px; color: var(--quiet); margin: 0 0 8px; line-height: 1.55; }
+  .logactions { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 10px; }
+  .primary-mini { background: var(--purple-soft); border-color: var(--purple-line); color: var(--purple); font-weight: 700; }
+  .logedit-ex { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; padding: 6px 0; font-size: 13px; }
+  .logedit-set { display: inline-flex; align-items: center; gap: 4px; color: var(--quiet); }
+  .logedit-set .num { width: 62px; min-height: 40px; font-size: 16px; }
+  .toast-undo { appearance: none; background: transparent; border: 0; color: var(--purple); font: inherit; font-weight: 800; cursor: pointer; padding: 4px 6px; }
