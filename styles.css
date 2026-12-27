@@ -563,10 +563,10 @@
   .switch-knob { display: block; width: 24px; height: 24px; border-radius: 50%; background: var(--quiet); transition: transform .15s, background .15s; }
   .switch.on { background: #a78bfa; border-color: #a78bfa; }
   .switch.on .switch-knob { transform: translateX(24px); background: #110e1d; }
-  .sb-foot { display: flex; align-items: stretch; gap: 8px; width: 100%; margin-top: auto; }
+  .sb-foot { position: relative; display: flex; align-items: stretch; width: 100%; margin-top: auto; }
   .sb-sync {
     display: flex; align-items: center; gap: 8px; flex: 1 1 auto; width: 100%;
-    padding: 10px; min-height: 44px;
+    padding: 10px 52px 10px 10px; min-height: 44px;
     border: 1px solid var(--line); border-radius: 12px; background: var(--panel); color: var(--text);
     text-align: left; cursor: pointer; min-width: 0;
     transition: border-color .15s;
@@ -580,6 +580,10 @@
   .sb-sync-label { font-size: 12px; font-weight: 700; line-height: 1.35; white-space: normal; word-break: keep-all; overflow-wrap: anywhere; display: flex; align-items: center; gap: 5px; }
   .sb-sync-label .ic { color: var(--purple); }
   .sb-sync-sub { font-size: 11px; color: var(--quiet); line-height: 1.35; white-space: normal; word-break: keep-all; overflow-wrap: break-word; }
+  /* 톱니바퀴는 카드 안 오른쪽에 겹쳐 배치 — 카드 너비가 탭 행과 같아진다 */
+  .sb-foot .settings-gear {
+    position: absolute; right: 4px; top: 50%; transform: translateY(-50%); margin: 0; z-index: 1;
+  }
   #main {
     min-width: 0; width: 100%;
     display: flex; flex-direction: column; gap: 12px;
@@ -739,9 +743,10 @@
     .t-short { display: none; }
     .top .sb-foot { margin-top: auto; }
     .sb-sync { display: flex; }
-    /* PC: 톱니바퀴는 동기화 카드 오른쪽 같은 행에 아이콘만 표시 (카드 너비는 탭 행과 정렬) */
-    .top .settings-gear {
-      display: inline-flex; position: static; flex: 0 0 auto; align-self: center; margin: 0;
+    /* PC: 톱니바퀴는 동기화 카드 안 오른쪽에 아이콘만 표시 (카드 너비는 탭 행과 동일) */
+    .top .sb-foot .settings-gear {
+      display: inline-flex; position: absolute; right: 4px; top: 50%;
+      transform: translateY(-50%); margin: 0;
     }
     #main {
       grid-column: 2;
@@ -827,10 +832,10 @@
   .coach-msg.user .coach-text { background: var(--purple-soft); border-color: var(--purple-line); }
   .coach-input-row { display: flex; gap: 8px; align-items: stretch; }
   .coach-input {
-    flex: 1 1 auto; height: auto; min-height: 56px; padding: 10px 12px;
-    resize: vertical; line-height: 1.5;
+    flex: 1 1 auto; height: 56px; min-height: 56px; padding: 10px 12px;
+    resize: none; line-height: 1.5; overflow-y: auto;
   }
-  .coach-input-row .btn { flex: 0 0 auto; align-self: stretch; min-height: 56px; }
+  .coach-input-row .btn { flex: 0 0 auto; align-self: stretch; height: 56px; min-height: 56px; }
 
   /* ---------- v10: 과부하·RPE·슈퍼세트·워밍업·메모·스케줄·캘린더·체중 ---------- */
   .banner { border: 1px solid var(--line); border-radius: 16px; padding: 10px 14px; font-size: 13.5px; line-height: 1.55; background: var(--card); margin-bottom: 12px; }
