@@ -429,7 +429,7 @@
 
   /* ============================================================ 레이아웃 (모바일 우선)
      · 모바일(<900px): 상단 고정 헤더(브랜드 + 5등분 탭바) → 세로 한 줄
-     · PC(≥900px): 왼쪽 232px 사이드바(브랜드·5탭·동기화 상태) + 가운데 정렬 본문 + 다단 카드 그리드
+     · PC(≥900px): 왼쪽 232px 사이드바(브랜드·6탭·계정·동기화 상태) + 가운데 정렬 본문 + 다단 카드 그리드
      · 접기: ◧ → body.sidebar-collapsed · 본문 좌측 상단 ☰로 다시 열기 (jw_sidebar_collapsed) */
   .wrap {
     max-width: 760px;
@@ -458,7 +458,7 @@
   .brand-sub { margin: 1px 0 0; font-size: 11.5px; color: var(--quiet); line-height: 1.3; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
   .tabbar {
     position: static;
-    display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 4px;
+    display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 4px;
     padding: 0 0 8px;
     background: transparent;
     border-bottom: 0;
@@ -651,3 +651,84 @@
 
   .skip-link { position: absolute; left: -9999px; top: 0; z-index: 100; background: var(--purple); color: var(--on-purple); padding: 10px 14px; border-radius: 0 0 10px 0; font-weight: 700; text-decoration: none; }
   .skip-link:focus { left: 0; }
+
+  /* ---------- 계정 버튼 (모바일 헤더 · PC 사이드바) ---------- */
+  .authbox {
+    display: flex; align-items: center; gap: 8px; min-width: 0;
+    padding: 0 0 8px;
+  }
+  .auth-avatar { width: 30px; height: 30px; flex-basis: 30px; font-size: 13px; }
+  .auth-meta { flex: 1 1 auto; min-width: 0; display: flex; flex-direction: column; gap: 0; }
+  .auth-email { font-size: 12.5px; font-weight: 700; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .auth-sub { font-size: 11px; color: var(--quiet); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .auth-btn { flex: 0 0 auto; }
+  .auth-login { flex: 0 0 auto; }
+  .auth-login-sub { flex: 1 1 auto; }
+  @media (min-width: 900px) {
+    .authbox {
+      margin-top: auto; padding: 10px; border: 1px solid var(--line);
+      border-radius: 12px; background: var(--panel); flex-wrap: wrap;
+    }
+    .auth-login { flex: 1 1 100%; }
+    .auth-login-sub { flex: 1 1 100%; text-align: center; }
+    .sb-sync { margin-top: 8px; }
+  }
+
+  /* ---------- 근육 회복 · 부위별 분포 ---------- */
+  .recrow {
+    display: grid; grid-template-columns: 10px 34px minmax(40px, 1fr) 44px minmax(0, 1.4fr);
+    align-items: center; gap: 8px; padding: 5px 0; min-width: 0;
+  }
+  .recname { font-size: 13px; font-weight: 700; white-space: nowrap; }
+  .recbar { height: 8px; border-radius: 999px; background: var(--panel); overflow: hidden; display: block; }
+  .recbar i { display: block; height: 100%; border-radius: 999px; }
+  .recpct { font-size: 12.5px; font-weight: 700; color: var(--purple); text-align: right; white-space: nowrap; }
+  .recmeta { font-size: 11.5px; color: var(--quiet); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  @media (max-width: 480px) {
+    .recrow { grid-template-columns: 10px 30px minmax(32px, 1fr) 40px; }
+    .recmeta { grid-column: 2 / -1; padding-left: 0; margin-top: -3px; }
+  }
+
+  /* ---------- 주간 볼륨 막대 그래프 ---------- */
+  .barchart {
+    display: grid; grid-template-columns: repeat(8, minmax(0, 1fr));
+    gap: 6px; align-items: end; padding-top: 4px;
+  }
+  .barcol { display: flex; flex-direction: column; align-items: center; gap: 4px; min-width: 0; }
+  .barval { font-size: 10.5px; color: var(--quiet); white-space: nowrap; min-height: 1em; }
+  .barcol.cur .barval { color: var(--purple); font-weight: 700; }
+  .barwrap {
+    width: 100%; max-width: 44px; height: 110px; display: flex; align-items: flex-end;
+    background: var(--panel); border-radius: 8px; overflow: hidden;
+  }
+  .barwrap i { display: block; width: 100%; background: rgba(167, 139, 250, .45); border-radius: 8px 8px 0 0; }
+  .barcol.cur .barwrap i { background: var(--purple); }
+  .barlabel { font-size: 11px; color: var(--quiet); white-space: nowrap; }
+  .barcol.cur .barlabel { color: var(--purple); font-weight: 700; }
+
+  /* ---------- AI 코치 ---------- */
+  .coachpanel { gap: 10px; }
+  .coach-key-actions { display: flex; gap: 8px; flex-wrap: wrap; }
+  .coach-key-actions .btn { flex: 1 1 100px; }
+  .coachchat { gap: 10px; }
+  .coach-msgs {
+    display: flex; flex-direction: column; gap: 10px;
+    max-height: 52vh; overflow-y: auto; min-width: 0; padding-right: 2px;
+  }
+  .coach-msg { display: flex; flex-direction: column; gap: 3px; max-width: 92%; min-width: 0; }
+  .coach-msg.user { align-self: flex-end; align-items: flex-end; }
+  .coach-msg.assistant { align-self: flex-start; align-items: flex-start; }
+  .coach-who { font-size: 11px; font-weight: 700; color: var(--quiet); }
+  .coach-msg.user .coach-who { color: var(--purple); }
+  .coach-text {
+    background: var(--panel); border: 1px solid var(--line); border-radius: 14px;
+    padding: 10px 12px; font-size: 14px; line-height: 1.6;
+    white-space: pre-wrap; overflow-wrap: anywhere; min-width: 0;
+  }
+  .coach-msg.user .coach-text { background: var(--purple-soft); border-color: var(--purple-line); }
+  .coach-input-row { display: flex; gap: 8px; align-items: flex-end; }
+  .coach-input {
+    flex: 1 1 auto; height: auto; min-height: 48px; padding: 10px 12px;
+    resize: vertical; line-height: 1.5;
+  }
+  .coach-input-row .btn { flex: 0 0 auto; min-height: 48px; }

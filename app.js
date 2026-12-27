@@ -41,6 +41,7 @@ state.fbSync = {
 };
 state.sidebarCollapsed = false;
 state.backupMsg = '';
+state.coach = { provider: 'openrouter', modelDraft: '', keyDraft: '', inputDraft: '', msgs: [], busy: false, error: '' };
 
 var clockTimer = null;
 var toastTimer = null;
@@ -291,6 +292,7 @@ function setTab(t) {
   else if (t === 'routines') renderRoutines();
   else if (t === 'library') renderLibrary();
   else if (t === 'history') renderHistory();
+  else if (t === 'coach') renderCoach();
   else if (t === 'settings') renderSettings();
   try { if (typeof window !== 'undefined' && window && typeof window.scrollTo === 'function') window.scrollTo(0, 0); } catch (e) {}
 }
@@ -1076,6 +1078,7 @@ function previewCardHTML(it) {
   return h;
 }
 function renderToday() {
+  renderRecovery();
   var rcHtml = '';
   REST_OPTS.forEach(function (n) {
     var on = state.rest.sec === n;
@@ -1408,6 +1411,7 @@ function renderHistory() {
     wh += '<div class="wd' + (isToday ? ' today' : '') + '"><i class="wdot' + (cnt ? ' on' : '') + '"></i><span>' + dayNames[d] + '</span>' + (cnt > 1 ? '<em class="wcnt">' + cnt + '</em>' : '') + '</div>';
   }
   el('weekStrip').innerHTML = wh;
+  renderAnalysis(logs);
 
   var prs = getPRs().slice(0, 8);
   var ph = '';
@@ -1444,6 +1448,384 @@ function renderAll() {
   renderHistory();
   renderExcluded();
   updateRestUI();
+}
+
+/* ============================================================ 근육 회복 · 분석 그래프
+ * 기존 logs 파생 계산(JWStats)만으로 표시한다. 새 저장 키 없음. */
+function recoveryStatusText(r) {
+  if (r.status === 'none') return '기록 없음';
+  var d = new Date(r.lastTs);
+  var when = (d.getMonth() + 1) + '/' + d.getDate() + ' · ' + r.sets + '세트';
+  if (r.status === 'ready') return '회복 완료 · ' + when;
+  return '회복 중 · 약 ' + r.remainHours + '시간 남음 · ' + when;
+}
+function renderRecovery() {
+  var box = el('recoveryBody');
+  if (!box) return;
+  var rows = JWStats.recovery(getLogs(), Date.now());
+  var ready = rows.filter(function (r) { return r.status === 'ready'; }).length;
+  var recovering = rows.filter(function (r) { return r.status === 'recovering'; }).length;
+  var sum = el('recoverySummary');
+  if (sum) sum.textContent = recovering ? ('회복 완료 ' + ready + '부위 · 회복 중 ' + recovering + '부위') : (ready ? '전부 회복 완료' : '');
+  if (!rows.some(function (r) { return r.status !== 'none'; })) {
+    box.innerHTML = '<p class="empty">아직 운동 기록이 없어요. 운동을 완료하면 부위별 회복 상태가 여기에 표시돼요.</p>';
+    return;
+  }
+  var h = '';
+  rows.forEach(function (r) {
+    h += '<div class="recrow">'
+      + '<span class="mdot" style="background:' + muscleColor(r.muscle) + '"></span>'
+      + '<span class="recname">' + esc(r.muscle) + '</span>'
+      + '<span class="recbar"><i style="width:' + r.pct + '%;background:' + muscleColor(r.muscle) + '"></i></span>'
+      + '<span class="recpct">' + (r.status === 'none' ? '—' : r.pct + '%') + '</span>'
+      + '<span class="recmeta">' + esc(recoveryStatusText(r)) + '</span>'
+      + '</div>';
+  });
+  box.innerHTML = h;
+}
+function renderAnalysis(logs) {
+  logs = logs || getLogs();
+  var streakEl = el('streakText');
+  if (streakEl) {
+    var streak = JWStats.streakDays(logs, Date.now());
+    streakEl.textContent = streak > 0 ? ('🔥 ' + streak + '일 연속 운동 중') : '연속 기록 없음';
+  }
+  var chart = el('weeklyChart');
+  if (chart) {
+    var weeks = JWStats.weeklyVolume(logs, Date.now(), 8);
+    var max = 0;
+    weeks.forEach(function (w) { if (w.vol > max) max = w.vol; });
+    if (!max && !weeks.some(function (w) { return w.count > 0; })) {
+      chart.innerHTML = '<p class="empty">아직 기록이 없어요. 운동을 완료하면 주간 볼륨 그래프가 그려져요.</p>';
+    } else {
+      var h = '<div class="barchart" role="img" aria-label="최근 8주 주간 볼륨 그래프">';
+      weeks.forEach(function (w) {
+        var pct = max ? Math.max(2, Math.round(w.vol / max * 100)) : 2;
+        h += '<div class="barcol' + (w.current ? ' cur' : '') + '" title="' + w.label + ' 주 · ' + comma(w.vol) + 'kg · ' + w.sets + '세트 · ' + w.count + '회">'
+          + '<span class="barval">' + (w.vol ? comma(w.vol) : '') + '</span>'
+          + '<span class="barwrap"><i style="height:' + pct + '%"></i></span>'
+          + '<span class="barlabel">' + w.label + '</span></div>';
+      });
+      h += '</div><p class="hint">막대 위 숫자는 그 주 총 볼륨(kg)예요. 맨 오른쪽이 이번 주예요.</p>';
+      chart.innerHTML = h;
+    }
+  }
+  var dist = el('muscleDist');
+  if (dist) {
+    var since = Date.now() - 28 * 86400000;
+    var d = JWStats.muscleDistribution(logs, since);
+    if (!d.total) {
+      dist.innerHTML = '<p class="empty">최근 4주 기록이 없어요.</p>';
+    } else {
+      var dh = '';
+      d.rows.forEach(function (r) {
+        dh += '<div class="recrow">'
+          + '<span class="mdot" style="background:' + muscleColor(r.muscle) + '"></span>'
+          + '<span class="recname">' + esc(r.muscle) + '</span>'
+          + '<span class="recbar"><i style="width:' + r.pct + '%;background:' + muscleColor(r.muscle) + '"></i></span>'
+          + '<span class="recpct">' + r.pct + '%</span>'
+          + '<span class="recmeta">' + r.sets + '세트</span>'
+          + '</div>';
+      });
+      dist.innerHTML = dh;
+    }
+  }
+}
+
+/* ============================================================ AI 코치 (BYOK)
+ * 키·모델·대화는 jw_coach_* 키로 이 브라우저에만 저장한다.
+ * 동기화(jwSnapshot/JWSync.collectData)와 백업(JWBackup.build)은 명시된 필드만 담으므로
+ * 코치 키·대화는 절대 포함되지 않는다. hf_ 접두사가 아니라 동기화 업로드도 일으키지 않는다. */
+var COACH_PROVIDERS = {
+  openrouter: { label: 'OpenRouter', defModel: 'openai/gpt-4o-mini' },
+  gemini: { label: 'Gemini (Google)', defModel: 'gemini-2.5-flash' },
+  openai: { label: 'OpenAI', defModel: 'gpt-4o-mini' }
+};
+function coachProvider() {
+  var p = state.coach.provider;
+  return COACH_PROVIDERS[p] ? p : 'openrouter';
+}
+function coachKeyOf(p) { return rawGet('jw_coach_key_' + p) || ''; }
+function coachModelOf(p) {
+  var m = rawGet('jw_coach_model_' + p);
+  return (m && String(m).trim()) ? String(m).trim() : COACH_PROVIDERS[p].defModel;
+}
+function loadCoachState() {
+  var p = rawGet('jw_coach_provider');
+  state.coach.provider = COACH_PROVIDERS[p] ? p : 'openrouter';
+  state.coach.modelDraft = coachModelOf(state.coach.provider);
+  state.coach.keyDraft = '';
+  state.coach.inputDraft = '';
+  state.coach.busy = false;
+  state.coach.error = '';
+  state.coach.msgs = [];
+  try {
+    var arr = JSON.parse(rawGet('jw_coach_msgs') || '[]');
+    if (Array.isArray(arr)) {
+      state.coach.msgs = arr.filter(function (m) {
+        return m && (m.role === 'user' || m.role === 'assistant') && typeof m.text === 'string' && m.text;
+      }).slice(-40);
+    }
+  } catch (e) {}
+}
+function saveCoachMsgs() {
+  rawSet('jw_coach_msgs', JSON.stringify(state.coach.msgs.slice(-40)));
+}
+function renderCoach() {
+  var p = coachProvider();
+  var sel = el('coachProvider');
+  if (sel && sel.value !== p) sel.value = p;
+  var modelEl = el('coachModel');
+  if (modelEl && document.activeElement !== modelEl) modelEl.value = state.coach.modelDraft || coachModelOf(p);
+  var keyState = el('coachKeyState');
+  if (keyState) {
+    keyState.textContent = coachKeyOf(p)
+      ? (COACH_PROVIDERS[p].label + ' 키가 이 브라우저에 저장돼 있어요. 바꾸려면 새 키를 붙여넣고 키 저장을 누르세요.')
+      : (COACH_PROVIDERS[p].label + ' 키가 아직 없어요. 키를 붙여넣고 키 저장을 눌러 주세요.');
+  }
+  var box = el('coachMsgs');
+  if (box) {
+    if (!state.coach.msgs.length && !state.coach.busy) {
+      box.innerHTML = '<p class="empty">아직 대화가 없어요. 아래 빠른 질문을 누르거나 직접 물어보세요.<br>예: “오늘 뭐 할까?”, “기록 분석해줘”</p>';
+    } else {
+      var h = '';
+      state.coach.msgs.forEach(function (m) {
+        h += '<div class="coach-msg ' + m.role + '"><span class="coach-who">' + (m.role === 'user' ? '나' : '🤖 코치') + '</span><div class="coach-text">' + esc(m.text) + '</div></div>';
+      });
+      if (state.coach.busy) h += '<div class="coach-msg assistant"><span class="coach-who">🤖 코치</span><div class="coach-text quiet">기록을 보고 생각 중…</div></div>';
+      box.innerHTML = h;
+      box.scrollTop = box.scrollHeight;
+    }
+  }
+  var err = el('coachError');
+  if (err) {
+    err.hidden = !state.coach.error;
+    err.textContent = state.coach.error || '';
+  }
+  var send = el('coachSendBtn');
+  if (send) send.disabled = !!state.coach.busy;
+  var input = el('coachInput');
+  if (input && document.activeElement !== input && input.value !== state.coach.inputDraft) input.value = state.coach.inputDraft || '';
+}
+function coachSaveKey() {
+  var p = coachProvider();
+  var v = String(state.coach.keyDraft || '').trim();
+  if (!v) { state.coach.error = '저장할 API 키를 먼저 붙여넣어 주세요.'; renderCoach(); return; }
+  rawSet('jw_coach_key_' + p, v);
+  state.coach.keyDraft = '';
+  var keyEl = el('coachKey');
+  if (keyEl) keyEl.value = '';
+  state.coach.error = '';
+  renderCoach();
+  toast(COACH_PROVIDERS[p].label + ' 키를 이 브라우저에 저장했어요');
+}
+function coachDeleteKey() {
+  var p = coachProvider();
+  rawDel('jw_coach_key_' + p);
+  state.coach.keyDraft = '';
+  var keyEl = el('coachKey');
+  if (keyEl) keyEl.value = '';
+  state.coach.error = '';
+  renderCoach();
+  toast(COACH_PROVIDERS[p].label + ' 키를 삭제했어요');
+}
+function coachClearMsgs() {
+  state.coach.msgs = [];
+  state.coach.error = '';
+  saveCoachMsgs();
+  renderCoach();
+  toast('코치 대화를 지웠어요');
+}
+function coachContextText() {
+  var logs = getLogs();
+  var lines = [];
+  lines.push('[사용자 환경] 보유 장비: 덤벨 7.5kg×2, 치닝디핑, 악력기. 홈트 위주.');
+  var excl = state.excluded.map(function (id) { var ex = exById(id); return ex ? ex.name : id; });
+  lines.push('[제외 운동] ' + (excl.length ? excl.join(', ') : '없음') + ' (이 운동들은 추천하지 마세요)');
+  if (state.goal) {
+    lines.push('[맞춤 설계] 주 ' + state.goal.days + '일 · 1회 ' + state.goal.mins + '분 · 강도 ' + state.goal.level);
+  }
+  var routineNames = state.routines.map(function (r) { return r.name; });
+  if (routineNames.length) lines.push('[보유 루틴] ' + routineNames.join(', '));
+  var rec = JWStats.recovery(logs, Date.now());
+  lines.push('[부위별 회복 상태] ' + rec.map(function (r) {
+    return r.muscle + ' ' + (r.status === 'none' ? '기록 없음' : r.pct + '%(' + (r.status === 'ready' ? '회복 완료' : '약 ' + r.remainHours + '시간 남음') + ')');
+  }).join(' · '));
+  var weeks = JWStats.weeklyVolume(logs, Date.now(), 4);
+  lines.push('[최근 4주 볼륨] ' + weeks.map(function (w) { return w.label + '주 ' + comma(w.vol) + 'kg/' + w.count + '회'; }).join(' · '));
+  var streak = JWStats.streakDays(logs, Date.now());
+  lines.push('[연속 운동일] ' + streak + '일');
+  if (logs.length) {
+    lines.push('[최근 운동 기록]');
+    logs.slice(0, 5).forEach(function (l) {
+      var exText = (l.ex || []).map(function (en) { return en.name + ' ' + summarizeSets(en); }).join(', ');
+      lines.push('- ' + fmtDate(l.ts) + ' ' + (l.routine || '운동') + ' · ' + (l.sets || 0) + '세트 · ' + comma(l.vol || 0) + 'kg · ' + exText);
+    });
+  } else {
+    lines.push('[최근 운동 기록] 아직 기록 없음');
+  }
+  var prs = getPRs().slice(0, 5);
+  if (prs.length) {
+    lines.push('[최고 기록] ' + prs.map(function (p) {
+      var ex = exById(p.exId);
+      return (ex ? ex.name : (p.name || p.exId)) + ' ' + prRecordText(p);
+    }).join(' · '));
+  }
+  return lines.join('\n');
+}
+function coachSystemPrompt() {
+  return '당신은 홈트레이닝 코치입니다. 한국어로 짧고 구체적으로 답하세요. '
+    + '사용자의 보유 장비(덤벨 7.5kg×2, 치닝디핑, 악력기) 안에서만 운동을 추천하고, 제외 운동은 추천하지 마세요. '
+    + '부위별 회복 상태를 고려해 오늘 할 부위를 제안하고, 세트·횟수·휴식 시간을 구체적으로 제시하세요. '
+    + '통증이 있으면 운동을 중단하고 전문가 상담을 권하세요. 의학적 진단은 하지 마세요.\n\n'
+    + coachContextText();
+}
+function coachErrText(status, providerLabel, serverMsg) {
+  var base;
+  if (status === 401 || status === 403) base = providerLabel + ' API 키가 올바르지 않거나 권한이 없어요. 키를 다시 확인해 주세요.';
+  else if (status === 404) base = '모델을 찾을 수 없어요. 모델 이름을 확인해 주세요.';
+  else if (status === 429) base = '요청 한도를 넘었어요. 잠시 후 다시 시도하거나 제공사 요금제·잔액을 확인해 주세요.';
+  else if (status >= 500) base = providerLabel + ' 서버 오류예요. 잠시 후 다시 시도해 주세요.';
+  else base = providerLabel + ' 요청이 실패했어요 (HTTP ' + status + ').';
+  return serverMsg ? base + ' (' + String(serverMsg).slice(0, 200) + ')' : base;
+}
+function coachFetch(provider, key, model, system, msgs) {
+  var label = COACH_PROVIDERS[provider].label;
+  var url, opts;
+  if (provider === 'gemini') {
+    url = 'https://generativelanguage.googleapis.com/v1beta/models/' + encodeURIComponent(model) + ':generateContent';
+    opts = {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', 'x-goog-api-key': key },
+      body: JSON.stringify({
+        systemInstruction: { parts: [{ text: system }] },
+        contents: msgs.map(function (m) {
+          return { role: m.role === 'assistant' ? 'model' : 'user', parts: [{ text: m.text }] };
+        })
+      })
+    };
+  } else {
+    url = provider === 'openai'
+      ? 'https://api.openai.com/v1/chat/completions'
+      : 'https://openrouter.ai/api/v1/chat/completions';
+    var headers = { 'Content-Type': 'application/json', 'Authorization': 'Bearer ' + key };
+    if (provider === 'openrouter') {
+      try { headers['HTTP-Referer'] = location.href; } catch (e) {}
+      headers['X-Title'] = 'JaeyunWorkout';
+    }
+    opts = {
+      method: 'POST',
+      headers: headers,
+      body: JSON.stringify({
+        model: model,
+        messages: [{ role: 'system', content: system }].concat(msgs.map(function (m) {
+          return { role: m.role, content: m.text };
+        }))
+      })
+    };
+  }
+  var ctrl = null, timer = null;
+  try {
+    if (typeof AbortController !== 'undefined') {
+      ctrl = new AbortController();
+      opts.signal = ctrl.signal;
+      timer = setTimeout(function () { try { ctrl.abort(); } catch (e) {} }, 60000);
+    }
+  } catch (e) {}
+  return fetch(url, opts).then(function (res) {
+    return res.text().then(function (text) {
+      var data = null;
+      try { data = JSON.parse(text); } catch (e) {}
+      if (!res.ok) {
+        var serverMsg = data && data.error && (data.error.message || data.error);
+        throw new Error(coachErrText(res.status, label, typeof serverMsg === 'string' ? serverMsg : ''));
+      }
+      var out = '';
+      if (provider === 'gemini') {
+        var cand = data && data.candidates && data.candidates[0];
+        var parts = cand && cand.content && cand.content.parts;
+        if (Array.isArray(parts)) out = parts.map(function (pt) { return pt.text || ''; }).join('');
+        if (!out && data && data.promptFeedback && data.promptFeedback.blockReason) {
+          throw new Error('안전 필터에 걸려 답을 받지 못했어요. 질문을 바꿔 보세요.');
+        }
+      } else {
+        var msg = data && data.choices && data.choices[0] && data.choices[0].message;
+        if (msg) {
+          if (typeof msg.content === 'string') out = msg.content;
+          else if (Array.isArray(msg.content)) out = msg.content.map(function (pt) { return (pt && pt.text) || ''; }).join('');
+        }
+      }
+      out = String(out || '').trim();
+      if (!out) throw new Error(label + '에서 빈 답이 왔어요. 모델 이름을 확인하거나 다시 시도해 주세요.');
+      return out;
+    });
+  }).then(function (out) {
+    if (timer) clearTimeout(timer);
+    return out;
+  }, function (err) {
+    if (timer) clearTimeout(timer);
+    if (err && err.name === 'AbortError') throw new Error('응답이 너무 오래 걸려 중단했어요. 다시 시도해 주세요.');
+    if (err && /^(OpenRouter|Gemini|OpenAI|모델|요청|안전)/.test(String(err.message || ''))) throw err;
+    throw new Error('네트워크 오류로 ' + label + '에 연결하지 못했어요. 인터넷 연결을 확인해 주세요.');
+  });
+}
+function coachSend(textOverride) {
+  if (state.coach.busy) return;
+  var text = String(textOverride != null ? textOverride : (state.coach.inputDraft || '')).trim();
+  if (!text) { state.coach.error = '질문을 입력해 주세요.'; renderCoach(); return; }
+  var p = coachProvider();
+  var key = coachKeyOf(p);
+  if (!key) {
+    state.coach.inputDraft = text;
+    state.coach.error = COACH_PROVIDERS[p].label + ' API 키가 없어요. 위에 키를 붙여넣고 키 저장을 먼저 눌러 주세요. 질문은 입력칸에 남겨 뒀어요.';
+    renderCoach();
+    return;
+  }
+  var model = String(state.coach.modelDraft || '').trim() || coachModelOf(p);
+  rawSet('jw_coach_model_' + p, model);
+  state.coach.error = '';
+  state.coach.inputDraft = '';
+  var input = el('coachInput');
+  if (input) input.value = '';
+  state.coach.msgs.push({ role: 'user', text: text });
+  state.coach.msgs = state.coach.msgs.slice(-40);
+  saveCoachMsgs();
+  state.coach.busy = true;
+  renderCoach();
+  var history = state.coach.msgs.slice(-12);
+  coachFetch(p, key, model, coachSystemPrompt(), history).then(function (out) {
+    state.coach.busy = false;
+    state.coach.msgs.push({ role: 'assistant', text: out });
+    state.coach.msgs = state.coach.msgs.slice(-40);
+    saveCoachMsgs();
+    renderCoach();
+  }, function (err) {
+    state.coach.busy = false;
+    state.coach.error = String((err && err.message) || '코치 응답을 받지 못했어요.');
+    renderCoach();
+  });
+}
+
+/* ============================================================ 헤더/사이드바 계정 버튼
+ * 설정 탭 동기화 카드와 같은 Firebase 인증 상태(state.fbSync)를 그대로 표시한다.
+ * fbSyncRender()가 호출될 때마다 함께 갱신되므로 두 곳의 상태가 어긋나지 않는다. */
+function renderAuthBox() {
+  var box = el('authBox');
+  if (!box) return;
+  var S = state.fbSync;
+  var cfg = fbSyncGetConfig();
+  if (S.uid) {
+    var initial = String(S.name || S.email || 'G').trim().charAt(0).toUpperCase() || 'G';
+    box.innerHTML = '<span class="sync-avatar auth-avatar" aria-hidden="true">' + esc(initial) + '</span>'
+      + '<span class="auth-meta"><span class="auth-email">' + esc(S.email || S.name || 'Google 계정') + '</span>'
+      + '<span class="auth-sub">로그아웃해도 이 기기 데이터는 남아요</span></span>'
+      + '<button type="button" class="btn small ghost auth-btn" data-act="sync-sign-out"' + (S.busy ? ' disabled' : '') + '>로그아웃</button>';
+  } else {
+    var dis = (!cfg || S.signingIn) ? ' disabled' : '';
+    box.innerHTML = '<button type="button" class="btn small primary auth-login" data-act="sync-sign-in"' + dis + '>'
+      + (S.signingIn ? 'Google 로그인 중…' : 'Google 로그인') + '</button>'
+      + '<span class="auth-sub auth-login-sub">로그인하면 폰·PC 동기화</span>';
+  }
 }
 
 /* ---------- 이벤트 ---------- */
@@ -1522,6 +1904,11 @@ function onDocClick(e) {
     case 'sync-config-reset': fbSyncResetConfig(); break;
     case 'sync-rules-copy': fbSyncCopyRules(); break;
     case 'backup-export': exportBackup(); break;
+    case 'coach-save-key': coachSaveKey(); break;
+    case 'coach-delete-key': coachDeleteKey(); break;
+    case 'coach-clear': coachClearMsgs(); break;
+    case 'coach-send': coachSend(); break;
+    case 'coach-quick': coachSend(actEl.getAttribute('data-q')); break;
   }
 }
 function onDocInput(e) {
@@ -1538,6 +1925,20 @@ function onDocInput(e) {
   else if (f === 'rName') { if (state.builder) state.builder.name = String(v || ''); }
   else if (f === 'bSets') { var it = builderItem(exId); if (it) it.sets = clampInt(v, 1, 10, 3); }
   else if (f === 'bReps') { var it2 = builderItem(exId); if (it2) it2.reps = clampInt(v, 1, 999, 10); }
+  else if (f === 'coachProvider') {
+    if (COACH_PROVIDERS[v]) {
+      state.coach.provider = v;
+      rawSet('jw_coach_provider', v);
+      state.coach.modelDraft = coachModelOf(v);
+      state.coach.keyDraft = '';
+      var ck = el('coachKey'); if (ck) ck.value = '';
+      state.coach.error = '';
+      renderCoach();
+    }
+  }
+  else if (f === 'coachModel') state.coach.modelDraft = String(v || '');
+  else if (f === 'coachKey') state.coach.keyDraft = String(v || '');
+  else if (f === 'coachInput') state.coach.inputDraft = String(v || '');
 }
 function bindEvents() {
   document.addEventListener('click', onDocClick);
@@ -1548,6 +1949,9 @@ function bindEvents() {
   el('modalBack').addEventListener('click', function (e) { if (e.target === el('modalBack')) closeModal(); });
   if (el('syncConfigInput')) el('syncConfigInput').addEventListener('input', function () { state.fbSync.configDraft = String(el('syncConfigInput').value || ''); });
   if (el('backupImportInput')) el('backupImportInput').addEventListener('change', onBackupFileChosen);
+  if (el('coachInput')) el('coachInput').addEventListener('keydown', function (e) {
+    if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); coachSend(); }
+  });
 }
 function onTick() {
   var s = state.session;
@@ -1619,9 +2023,11 @@ function loadSaved() {
 }
 function init() {
   loadSaved();
+  loadCoachState();
   bindEvents();
   applySidebarCollapsed(isSidebarCollapsed());
   renderAll();
+  renderCoach();
   setTab('today');
   startClock();
   fbSyncInit();
@@ -2531,6 +2937,7 @@ function fbSyncStatusBadge() {
 function fbSyncRender() {
   var S = state.fbSync;
   if (!S) return;
+  renderAuthBox();
   var cfg = fbSyncGetConfig();
   if (el('syncConfigState')) {
     el('syncConfigState').textContent = cfg

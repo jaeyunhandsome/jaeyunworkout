@@ -12,14 +12,23 @@ PC/모바일 반응형 · 플랫 PWA · Firebase Google 로그인 실시간 동�
 
 - **오늘 운동** — 선택한 루틴 미리보기 → **`운동 시작`을 눌러야만** 세션·타이머 시작(자동 시작 없음).
   세트 체크 → 휴식 타이머(30/45/60/75/90/120초 · +15초 · 건너뛰기) → `운동 완료` → 기록·PR·요약 모달.
+  **근육 회복** 패널: 부위별(가슴·등·어깨·팔·하체·코어·전신) 마지막 운동 세트 수로 필요 회복 시간(48~72시간)을
+  산정해 회복률(%)과 남은 시간을 표시한다. 기존 기록에서 파생 계산만 하며 새 저장 키는 없다.
 - **루틴** — 🎯 맞춤 설계(키우기 19부위 · 빼기 7부위 · 주 3/4/5일 · 25/40/55분 · 입문/중급/빡세게, 결정적 생성),
   기본 루틴 4개(상체 밀기 · 상체 당기기 · 하체 & 코어 · 전신 20분) + 내 루틴 만들기/편집/삭제.
 - **도감** — 72종 운동(맨몸 · 덤벨 · 치닝디핑 · 악력기) 검색/필터, 🚫 제외 운동 관리, 직접 추가 운동, 자세 팁 + 유튜브 직링크.
-- **기록** — 이번 주 스트립, 최고 기록(PR), 운동 기록 펼침/삭제.
+- **기록** — 이번 주 스트립, **최근 8주 주간 볼륨 막대 그래프**, **부위별 세트 분포(최근 4주)**,
+  **연속 운동일**, 최고 기록(PR), 운동 기록 펼침/삭제.
+- **AI 코치** — 본인 API 키(BYOK)로 대화하는 코치. OpenRouter·Gemini·OpenAI 지원, 모델 이름 직접 입력 가능.
+  최근 기록·부위별 회복 상태·루틴·제외 운동·보유 장비(덤벨 7.5kg×2 · 치닝디핑 · 악력기)를 컨텍스트로 전달한다.
+  키와 대화는 `jw_coach_*` 키로 **이 브라우저에만** 저장되고 선택한 제공사로만 전송되며,
+  Firebase 동기화와 JSON 백업에는 절대 포함되지 않는다. 키 삭제·대화 지우기 버튼 포함.
 - **설정 · 동기화** — ☁ Google 로그인 실시간 동기화, ⬇⬆ JSON 백업/복원, 앱 정보.
+  로그인/로그아웃은 설정 탭뿐 아니라 **모바일 상단 헤더와 PC 사이드바의 계정 버튼**에서도 할 수 있다
+  (로그인 전 `Google 로그인`, 로그인 후 계정 이메일 + `로그아웃`. 로그아웃해도 이 기기 데이터는 남는다).
 
 PC(≥900px)는 왼쪽 232px 사이드바(◧ 접기 ↔ ☰ 열기, `jw_sidebar_collapsed`) + 다단 카드 그리드,
-모바일(<900px)은 상단 고정 헤더 + 5등분 탭바. 다크 차콜 `#090c10` + 보라 `#a78bfa` 플랫 테마(그라데이션·글로우·움직이는 그림 없음).
+모바일(<900px)은 상단 고정 헤더 + 6등분 탭바. 다크 차콜 `#090c10` + 보라 `#a78bfa` 플랫 테마(그라데이션·글로우·움직이는 그림 없음).
 
 ## 저장 키 (`localStorage`)
 
@@ -28,6 +37,7 @@ PC(≥900px)는 왼쪽 232px 사이드바(◧ 접기 ↔ ☰ 열기, `jw_sidebar
 | `hf_routines` · `hf_custom_ex` · `hf_excluded` · `hf_goal` · `hf_rest_sec` · `hf_active` | 루틴 · 직접 추가 운동 · 제외 운동 · 맞춤 설계 · 휴식 초 · 진행 중 세션 |
 | `hf_log_{ts}` · `hf_pr_{exId}` | 운동 기록 · 최고 기록 |
 | `jw_fb_config` · `jw_sync_meta` · `jw_sidebar_collapsed` | Firebase 설정 · 마지막 동기화 서명 · 사이드바 접기 (동기화 안 함) |
+| `jw_coach_provider` · `jw_coach_model_{제공사}` · `jw_coach_key_{제공사}` · `jw_coach_msgs` | AI 코치 제공사·모델·API 키·대화 (이 브라우저에만 저장, 동기화·백업 제외) |
 
 첫 방문(localStorage에 `hf_*` 키가 없을 때)에는 미니앱 **홈트 플랜**에 저장돼 있던 값으로 시작한다:
 제외 `incline_pushup` · `burpee`, 휴식 45초, 맞춤 설계 4일 플랜(키우기 8 · 빼기 2 · 주 4일 · 25분 · 중급).
@@ -64,12 +74,12 @@ match /users/{uid}/jaeyunworkout_chunks/{doc} {
 - 설정 → 백업 · 복원 → `⬇ JSON 백업 내보내기` → `jaeyunworkout-backup-YYYYMMDD-HHMM.json`
   (`{ app: 'JaeyunWorkout', schema: 1, exportedAt, data: { routines, customEx, excluded, goal, restSec, active, logs, prs } }`).
 - `⬆ JSON 백업 가져오기` → 검증·보정(`JWBackup.sanitizeSnapshot`) 후 확인 모달 → 이 브라우저 데이터를 백업 내용으로 교체.
-- 계정 정보·비밀 키·Firebase 설정은 백업에 들어가지 않는다.
+- 계정 정보·비밀 키·Firebase 설정·AI 코치 API 키와 대화는 백업에 들어가지 않는다.
 
 ## PWA
 
 - `manifest.webmanifest` — 이름 `JaeyunWorkout — 홈트 플랜`, `#090c10`, 아이콘 192/512(any + maskable).
-- `sw.js` — `jaeyunworkout-v1`, network-first 앱 셸 캐시. Firebase(Auth/Firestore) 요청·비-GET·외부 출처는 가로채지도 캐시하지도 않는다.
+- `sw.js` — `jaeyunworkout-v2`, network-first 앱 셸 캐시. Firebase(Auth/Firestore) 요청·비-GET·외부 출처는 가로채지도 캐시하지도 않는다.
 - 아이콘: `icon.svg` + `favicon-32.png` · `apple-touch-icon.png` · `icon-192.png` · `icon-512.png` (`tools/make_jaeyunworkout_icons.py`로 생성).
 
 ## 배포
