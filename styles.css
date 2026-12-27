@@ -176,9 +176,13 @@
   .exfoot-row { display: flex; gap: 6px; min-width: 0; }
   .exfoot-row .mini { flex: 1 1 0; min-width: 0; padding: 0 6px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
   .exfoot-row .mini.iconbtn { flex: 0 0 44px; padding: 0; }
+  .exfoot-row .mini.superbtn { flex: 1.35 1 0; }
+  .btn-short { display: none; }
   @media (max-width: 480px) {
     .exfoot-row .mini { font-size: 12px; }
     .exfoot-row .mini.iconbtn { flex-basis: 40px; }
+    .exfoot-row .btn-full { display: none; }
+    .exfoot-row .btn-short { display: inline; }
   }
   .mini {
     appearance: none; border: 1px solid var(--line); border-radius: 12px; background: var(--panel);
