@@ -14,7 +14,7 @@
 <link rel="icon" href="./favicon-32.png" sizes="32x32" type="image/png">
 <link rel="apple-touch-icon" href="./apple-touch-icon.png">
 <link rel="manifest" href="./manifest.webmanifest">
-<link rel="stylesheet" href="./styles.css">
+<link rel="stylesheet" href="./styles.css?v=6">
 </head>
 <body>
 <a class="skip-link" href="#main">본문으로 건너뛰기</a>
@@ -298,12 +298,12 @@
 
     <div class="sec-head"><h2>화면</h2></div>
     <div class="panel">
-      <div class="setting-row">
-        <div class="setting-meta">
+      <div class="setting-row" data-act="sidebar-collapse-toggle" title="눌러서 켜고 끄기">
+        <div class="setting-head">
           <span class="setting-label">사이드바 접기 사용</span>
-          <span class="hint">PC에서 왼쪽 사이드바를 ◧ 버튼으로 접고 ☰ 버튼으로 다시 열 수 있어요. 끄면 사이드바가 고정 표시돼요. 모바일 탭바에는 영향이 없어요.</span>
+          <button type="button" id="sidebarCollapseToggle" class="switch on" role="switch" aria-checked="true" data-act="sidebar-collapse-toggle" aria-label="사이드바 접기 사용"><span class="switch-knob" aria-hidden="true"></span></button>
         </div>
-        <button type="button" id="sidebarCollapseToggle" class="switch on" role="switch" aria-checked="true" data-act="sidebar-collapse-toggle" aria-label="사이드바 접기 사용"><span class="switch-knob" aria-hidden="true"></span></button>
+        <span class="hint">PC에서 왼쪽 사이드바를 ◧ 버튼으로 접고 ☰ 버튼으로 다시 열 수 있어요. 끄면 사이드바가 고정 표시돼요. 모바일 탭바에는 영향이 없어요.</span>
       </div>
     </div>
 
@@ -428,7 +428,7 @@
 </div>
 
 <noscript><p style="padding:24px;color:#eef2f7;background:#090c10">JaeyunWorkout는 JavaScript가 필요해요. 브라우저에서 JavaScript를 켜 주세요.</p></noscript>
-<script src="./core.js"></script>
-<script src="./app.js"></script>
+<script src="./core.js?v=6"></script>
+<script src="./app.js?v=6"></script>
 </body>
 </html>
