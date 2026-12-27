@@ -288,6 +288,11 @@ function setTab(t) {
       sb.setAttribute('aria-selected', x === t ? 'true' : 'false');
     }
   });
+  var gear = el('settingsGearBtn');
+  if (gear) {
+    gear.classList.toggle('on', t === 'settings');
+    gear.setAttribute('aria-pressed', t === 'settings' ? 'true' : 'false');
+  }
   if (t === 'today') renderToday();
   else if (t === 'routines') renderRoutines();
   else if (t === 'library') renderLibrary();
