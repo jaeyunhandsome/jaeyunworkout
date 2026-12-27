@@ -1077,8 +1077,8 @@ function exerciseCardHTML(en) {
   h += '<button class="mini quietbtn" type="button" data-act="moveUp" data-ex="' + esc(en.exId) + '" aria-label="위로 이동">↑</button>';
   h += '<button class="mini quietbtn" type="button" data-act="moveDown" data-ex="' + esc(en.exId) + '" aria-label="아래로 이동">↓</button>';
   h += '<button class="mini quietbtn' + (en.super ? ' on' : '') + '" type="button" data-act="superToggle" data-ex="' + esc(en.exId) + '">' + (en.super ? '슈퍼세트 풀기' : '다음과 슈퍼세트') + '</button>';
-  h += '<button class="mini quietbtn" type="button" data-act="exclToggle" data-ex="' + esc(en.exId) + '">제외하기</button>';
-  h += '<button class="mini quietbtn" type="button" data-act="removeEx" data-ex="' + esc(en.exId) + '">운동 빼기</button>';
+  h += '<button class="mini quietbtn" type="button" data-act="exclToggle" data-ex="' + esc(en.exId) + '" title="앞으로 모든 루틴에서 제외해요">영구 제외</button>';
+  h += '<button class="mini quietbtn" type="button" data-act="removeEx" data-ex="' + esc(en.exId) + '" title="오늘 운동에서만 빼요">오늘만 빼기</button>';
   h += '</div></article>';
   return h;
 }
@@ -1125,7 +1125,7 @@ function previewCardHTML(it) {
   if (on) h += artTipHTML(ex, true);
   var ptgt = overloadTarget(ex);
   if (ptgt) h += '<p class="overload">' + esc(ptgt.text) + '</p>';
-  h += '<div class="exfoot"><button class="mini quietbtn" type="button" data-act="exclToggle" data-ex="' + esc(ex.id) + '">제외하기</button></div>';
+  h += '<div class="exfoot"><button class="mini quietbtn" type="button" data-act="exclToggle" data-ex="' + esc(ex.id) + '" title="앞으로 모든 루틴에서 제외해요">영구 제외</button></div>';
   h += '</article>';
   return h;
 }
@@ -1396,7 +1396,7 @@ function renderLibList() {
     if (excNow) h += '<span class="tag exc-tag">제외됨</span>';
     if (ex.custom) h += '<span class="tag">직접 추가</span>';
     h += '</button>';
-    h += '<button class="libtog' + (excNow ? ' on' : '') + '" type="button" data-act="exclToggle" data-ex="' + esc(ex.id) + '" aria-pressed="' + (excNow ? 'true' : 'false') + '" aria-label="' + esc(ex.name) + (excNow ? ' 제외 해제' : ' 제외하기') + '">' + (excNow ? '제외 해제' : '제외') + '</button>';
+    h += '<button class="libtog' + (excNow ? ' on' : '') + '" type="button" data-act="exclToggle" data-ex="' + esc(ex.id) + '" aria-pressed="' + (excNow ? 'true' : 'false') + '" aria-label="' + esc(ex.name) + (excNow ? ' 영구 제외 해제' : ' 영구 제외') + '" title="앞으로 모든 루틴에서 제외해요">' + (excNow ? '제외 해제' : '영구 제외') + '</button>';
     h += '</div>';
     if (open) {
       var pr = getPR(ex.id);
@@ -1407,7 +1407,6 @@ function renderLibList() {
       if (state.histEx === ex.id) h += exHistoryHTML(ex.id);
       h += '<div class="libactions">';
       h += '<button class="btn small ghost" type="button" data-act="exHist" data-ex="' + esc(ex.id) + '">' + (state.histEx === ex.id ? '히스토리 닫기' : '📈 히스토리') + '</button>';
-      h += '<button class="btn small' + (excNow ? '' : ' ghost') + '" type="button" data-act="exclToggle" data-ex="' + esc(ex.id) + '">' + (excNow ? '제외 해제' : '제외하기') + '</button>';
       h += '<button class="btn small primary" type="button" data-act="addToToday" data-ex="' + esc(ex.id) + '">+ 오늘 운동에 추가</button>';
       if (ex.custom) h += '<button class="btn small danger-ghost" type="button" data-act="askDeleteCustomEx" data-ex="' + esc(ex.id) + '">삭제</button>';
       h += '</div></div>';
@@ -3369,13 +3368,18 @@ function renderWarmupBox() {
       s.warmup = warmupItemsFor(mus);
       s.stretch = stretchItemsFor(mus);
     }
-    box.innerHTML = chkListHTML('🔥 워밍업', s.warmup, 'warmup', true)
-      + chkListHTML('🧘 마무리 스트레칭', s.stretch, 'stretch', true);
+    box.innerHTML = chkListHTML('🔥 워밍업', s.warmup, 'warmup', true);
+    var sbox = el('stretchBox');
+    if (sbox) sbox.innerHTML = chkListHTML('🧘 마무리 스트레칭', s.stretch, 'stretch', true);
   } else {
     var r = previewRoutine();
     var mus2 = routineMuscles(r);
     box.innerHTML = mus2.length
       ? chkListHTML('🔥 워밍업 (시작하면 체크 가능)', warmupItemsFor(mus2), 'warmup', false)
+      : '';
+    var sbox2 = el('stretchBox');
+    if (sbox2) sbox2.innerHTML = mus2.length
+      ? chkListHTML('🧘 마무리 스트레칭 (시작하면 체크 가능)', stretchItemsFor(mus2), 'stretch', false)
       : '';
   }
 }
