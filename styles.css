@@ -482,26 +482,33 @@
   }
   .sidebar-toggle:hover { color: var(--text); }
   .settings-gear {
-    appearance: none; display: inline-flex; align-items: center; justify-content: center;
+    appearance: none; -webkit-appearance: none; display: inline-flex; align-items: center; justify-content: center;
     width: 44px; height: 44px; padding: 0; flex: 0 0 auto; margin-left: auto;
-    border: 1px solid var(--line); border-radius: 12px; background: var(--panel); color: var(--quiet);
-    cursor: pointer; transition: background .15s, color .15s, border-color .15s;
+    border: 0; border-radius: 50%; background: transparent; color: var(--quiet);
+    cursor: pointer; transition: background .15s, color .15s;
   }
-  .settings-gear:hover { color: var(--text); }
-  .settings-gear.on { color: var(--purple); background: var(--purple-soft); border-color: var(--purple-line); }
+  .settings-gear svg { display: block; }
+  .settings-gear:hover { color: var(--text); background: var(--purple-soft); }
+  .settings-gear:active { color: var(--purple); background: var(--purple-soft); }
+  .settings-gear.on { color: var(--purple); background: transparent; }
   body.sidebar-collapse-off .sidebar-toggle { display: none !important; }
-  .setting-row { display: flex; align-items: center; gap: 14px; }
-  .setting-meta { flex: 1 1 auto; min-width: 0; display: flex; flex-direction: column; gap: 3px; }
+  .setting-row {
+    display: flex; flex-direction: column; gap: 6px; width: 100%;
+    cursor: pointer; padding: 2px 0; min-height: 44px;
+    -webkit-tap-highlight-color: transparent; user-select: none;
+  }
+  .setting-head { display: flex; align-items: center; justify-content: space-between; gap: 14px; width: 100%; min-width: 0; }
   .setting-label { font-size: 14.5px; font-weight: 700; }
   .switch {
-    appearance: none; flex: 0 0 auto; width: 52px; height: 32px; padding: 3px;
+    appearance: none; -webkit-appearance: none; flex: 0 0 auto; width: 56px; height: 32px; padding: 3px; margin: 0;
     border: 1px solid var(--line); border-radius: 999px; background: var(--panel);
     cursor: pointer; display: inline-flex; align-items: center; justify-content: flex-start;
     transition: background .15s, border-color .15s;
   }
-  .switch-knob { width: 24px; height: 24px; border-radius: 50%; background: var(--quiet); transition: transform .15s, background .15s; }
-  .switch.on { background: var(--purple-soft); border-color: var(--purple-line); }
-  .switch.on .switch-knob { transform: translateX(20px); background: var(--purple); }
+  .switch:focus-visible { outline: 2px solid var(--purple); outline-offset: 2px; }
+  .switch-knob { display: block; width: 24px; height: 24px; border-radius: 50%; background: var(--quiet); transition: transform .15s, background .15s; }
+  .switch.on { background: #a78bfa; border-color: #a78bfa; }
+  .switch.on .switch-knob { transform: translateX(24px); background: #110e1d; }
   .sb-sync {
     display: none; align-items: center; gap: 8px; width: 100%;
     margin-top: auto; padding: 10px; min-height: 44px;
@@ -642,8 +649,11 @@
     }
     .t-full { display: inline; }
     .t-short { display: none; }
-    .sb-sync { display: flex; }
-    .settings-gear { display: none; }
+    .sb-sync { display: flex; width: calc(100% - 54px); }
+    /* PC: 톱니바퀴는 사이드바 하단 동기화 카드 오른쪽에 아이콘만 표시 */
+    .settings-gear {
+      display: inline-flex; position: absolute; right: 10px; bottom: 18px; margin: 0;
+    }
     #main {
       grid-column: 2;
       width: 100%; max-width: 1280px; margin: 0 auto;
