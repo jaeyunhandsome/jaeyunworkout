@@ -288,11 +288,11 @@ function setTab(t) {
       sb.setAttribute('aria-selected', x === t ? 'true' : 'false');
     }
   });
-  var gear = el('settingsGearBtn');
-  if (gear) {
+  document.querySelectorAll('.settings-gear').forEach(function (gear) {
     gear.classList.toggle('on', t === 'settings');
     gear.setAttribute('aria-pressed', t === 'settings' ? 'true' : 'false');
-  }
+  });
+  closeDrawer();
   if (t === 'today') renderToday();
   else if (t === 'routines') renderRoutines();
   else if (t === 'library') renderLibrary();
@@ -1877,6 +1877,8 @@ function onDocClick(e) {
     case 'exclPickerToggle': exclPickerToggle(); break;
     case 'exclMuscle': exclSetMuscle(actEl.getAttribute('data-v')); break;
     case 'sidebar-toggle': toggleSidebar(); break;
+    case 'drawer-open': openDrawer(); break;
+    case 'drawer-close': closeDrawer(); break;
     case 'sidebar-collapse-toggle': setSidebarCollapseEnabled(!isSidebarCollapseEnabled()); break;
     case 'sync-sign-in': fbSyncSignIn(); break;
     case 'sync-sign-out': fbSyncSignOut(); break;
@@ -1926,6 +1928,8 @@ function onDocInput(e) {
 }
 function bindEvents() {
   document.addEventListener('click', onDocClick);
+  document.addEventListener('keydown', function (e) { if (e.key === 'Escape') closeDrawer(); });
+  window.addEventListener('resize', function () { if (window.innerWidth >= 900) closeDrawer(); });
   document.addEventListener('input', onDocInput);
   document.addEventListener('change', onDocInput);
   el('modalCancel').addEventListener('click', function () { closeModal(); });
@@ -2058,6 +2062,18 @@ function toggleSidebar() {
   var next = !isSidebarCollapsed();
   try { localStorage.setItem('jw_sidebar_collapsed', next ? '1' : '0'); } catch (e) {}
   applySidebar();
+}
+/* ---------- 모바일 메뉴 서랍 (JaeyunAI 방식: 왼쪽 오버레이 + 딤) ---------- */
+function openDrawer() {
+  document.body.classList.add('drawer-open');
+  var b = el('drawerOpenBtn');
+  if (b) b.setAttribute('aria-expanded', 'true');
+}
+function closeDrawer() {
+  if (!document.body || !document.body.classList) return;
+  document.body.classList.remove('drawer-open');
+  var b = el('drawerOpenBtn');
+  if (b) b.setAttribute('aria-expanded', 'false');
 }
 function setSidebarCollapseEnabled(enabled) {
   try { localStorage.setItem('jw_sidebar_collapse_enabled', enabled ? '1' : '0'); } catch (e) {}
