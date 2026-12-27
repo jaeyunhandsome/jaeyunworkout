@@ -1806,28 +1806,6 @@ function coachSend(textOverride) {
   });
 }
 
-/* ============================================================ 헤더/사이드바 계정 버튼
- * 설정 탭 동기화 카드와 같은 Firebase 인증 상태(state.fbSync)를 그대로 표시한다.
- * fbSyncRender()가 호출될 때마다 함께 갱신되므로 두 곳의 상태가 어긋나지 않는다. */
-function renderAuthBox() {
-  var box = el('authBox');
-  if (!box) return;
-  var S = state.fbSync;
-  var cfg = fbSyncGetConfig();
-  if (S.uid) {
-    var initial = String(S.name || S.email || 'G').trim().charAt(0).toUpperCase() || 'G';
-    box.innerHTML = '<span class="sync-avatar auth-avatar" aria-hidden="true">' + esc(initial) + '</span>'
-      + '<span class="auth-meta"><span class="auth-email">' + esc(S.email || S.name || 'Google 계정') + '</span>'
-      + '<span class="auth-sub">로그아웃해도 이 기기 데이터는 남아요</span></span>'
-      + '<button type="button" class="btn small ghost auth-btn" data-act="sync-sign-out"' + (S.busy ? ' disabled' : '') + '>로그아웃</button>';
-  } else {
-    var dis = (!cfg || S.signingIn) ? ' disabled' : '';
-    box.innerHTML = '<button type="button" class="btn small primary auth-login" data-act="sync-sign-in"' + dis + '>'
-      + (S.signingIn ? 'Google 로그인 중…' : 'Google 로그인') + '</button>'
-      + '<span class="auth-sub auth-login-sub">로그인하면 폰·PC 동기화</span>';
-  }
-}
-
 /* ---------- 이벤트 ---------- */
 function onDocClick(e) {
   var node = e.target;
@@ -2937,7 +2915,6 @@ function fbSyncStatusBadge() {
 function fbSyncRender() {
   var S = state.fbSync;
   if (!S) return;
-  renderAuthBox();
   var cfg = fbSyncGetConfig();
   if (el('syncConfigState')) {
     el('syncConfigState').textContent = cfg
@@ -3001,10 +2978,12 @@ function fbSyncRender() {
         '<div class="sync-account-actions">' +
         '<button type="button" class="btn sm primary" id="syncNowBtn" data-act="sync-now"' + actDis + '>지금 동기화</button>' +
         '<button type="button" class="btn sm" id="syncSignOutBtn" data-act="sync-sign-out"' + (S.busy ? ' disabled' : '') + '>로그아웃</button>' +
-        '</div>';
+        '</div>' +
+        '<p class="hint">로그아웃해도 이 기기 데이터는 남아요.</p>';
     } else {
       var loginDis = (!cfg || S.signingIn) ? ' disabled' : '';
-      el('syncAuthBox').innerHTML = '<button type="button" class="btn primary sync-login-big" id="syncSignInBtn" data-act="sync-sign-in"' + loginDis + '>' + (S.signingIn ? 'Google 로그인 중…' : 'Google 로그인') + '</button>';
+      el('syncAuthBox').innerHTML = '<button type="button" class="btn primary sync-login-big" id="syncSignInBtn" data-act="sync-sign-in"' + loginDis + '>' + (S.signingIn ? 'Google 로그인 중…' : 'Google 로그인') + '</button>' +
+        '<p class="hint">로그인하면 폰·PC에서 실시간으로 동기화돼요.</p>';
     }
   }
 
