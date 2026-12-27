@@ -1,0 +1,19 @@
+{
+  "name": "JaeyunWorkout — 홈트 플랜",
+  "short_name": "JaeyunWorkout",
+  "description": "덤벨 7.5kg×2 · 치닝디핑 · 악력기로 하는 나만의 홈트 플랜 — 72종 운동, 맞춤 루틴 설계, 제외 운동, 세트 기록, 휴식 타이머, Google 실시간 동기화.",
+  "lang": "ko",
+  "dir": "ltr",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "any",
+  "background_color": "#090c10",
+  "theme_color": "#090c10",
+  "icons": [
+    { "src": "./icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "./icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "maskable" },
+    { "src": "./icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "./icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}

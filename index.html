@@ -1,0 +1,374 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>JaeyunWorkout — 홈트 플랜</title>
+<meta name="description" content="덤벨 7.5kg×2 · 치닝디핑 · 악력기로 하는 나만의 홈트 플랜 — 72종 운동, 맞춤 루틴 설계, 제외 운동, 세트 기록, 휴식 타이머, Google 실시간 동기화.">
+<meta name="theme-color" content="#090c10">
+<meta name="color-scheme" content="dark">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="JaeyunWorkout">
+<link rel="icon" href="./icon.svg" type="image/svg+xml">
+<link rel="icon" href="./favicon-32.png" sizes="32x32" type="image/png">
+<link rel="apple-touch-icon" href="./apple-touch-icon.png">
+<link rel="manifest" href="./manifest.webmanifest">
+<link rel="stylesheet" href="./styles.css">
+</head>
+<body>
+<a class="skip-link" href="#main">본문으로 건너뛰기</a>
+<div class="wrap" id="wrap">
+  <header class="top" id="top">
+    <div class="brand">
+      <img class="brand-logo" src="./icon.svg" alt="" width="30" height="30">
+      <div class="brand-title-wrap">
+        <h1>JaeyunWorkout</h1>
+        <p class="brand-sub">덤벨 7.5kg×2 · 치닝디핑 · 악력기</p>
+      </div>
+      <button type="button" id="sidebarCloseBtn" class="sidebar-toggle sidebar-close-btn" data-act="sidebar-toggle" aria-label="사이드바 접기" title="사이드바 접기" aria-expanded="true">◧</button>
+    </div>
+    <nav class="tabbar" id="tabbar" role="tablist" aria-label="JaeyunWorkout 탭">
+      <button class="tab on" type="button" id="tabToday" role="tab" aria-selected="true" data-act="tab" data-tab="today"><span class="t-full">오늘 운동</span><span class="t-short">오늘</span></button>
+      <button class="tab" type="button" id="tabRoutines" role="tab" aria-selected="false" data-act="tab" data-tab="routines"><span class="t-full">루틴</span><span class="t-short">루틴</span></button>
+      <button class="tab" type="button" id="tabLibrary" role="tab" aria-selected="false" data-act="tab" data-tab="library"><span class="t-full">도감</span><span class="t-short">도감</span></button>
+      <button class="tab" type="button" id="tabHistory" role="tab" aria-selected="false" data-act="tab" data-tab="history"><span class="t-full">기록</span><span class="t-short">기록</span></button>
+      <button class="tab" type="button" id="tabSettings" role="tab" aria-selected="false" data-act="tab" data-tab="settings"><span class="t-full">설정 · 동기화</span><span class="t-short">설정</span></button>
+    </nav>
+    <button id="sbSyncBtn" class="sb-sync" type="button" data-act="tab" data-tab="settings" aria-label="클라우드 동기화 설정 열기">
+      <span id="sbSyncDot" class="sb-sync-dot" aria-hidden="true"></span>
+      <span class="sb-sync-meta"><span id="sbSyncLabel" class="sb-sync-label">☁ 동기화</span><span id="sbSyncSub" class="sb-sync-sub">Google 로그인으로 폰·PC 동기화</span></span>
+    </button>
+  </header>
+
+  <main id="main">
+    <button type="button" id="sidebarOpenBtn" class="sidebar-toggle sidebar-open-btn" data-act="sidebar-toggle" aria-label="사이드바 열기" aria-expanded="true" title="사이드바 열기">☰</button>
+  <section class="view" id="viewToday">
+    <div class="statuscard">
+      <div class="status-top">
+        <div class="status-main">
+          <span id="todayTitle">상체 밀기</span>
+          <span class="status-meta" id="todayMeta">6종목 · 18세트</span>
+        </div>
+        <div class="status-count" id="todayStatus">0/18 세트 · 00:00</div>
+      </div>
+      <div class="prog"><i id="progFill"></i></div>
+      <button class="btn small ghost wide" id="todayDesignerBtn" type="button" data-act="openDesigner">🎯 맞춤 설계 — 키울 부위 · 뺄 부위 고르기</button>
+      <div class="chiprow" id="routineChips"></div>
+      <div class="restset">
+        <span class="restset-label">휴식</span>
+        <div class="chiprow" id="restChips"></div>
+      </div>
+    </div>
+    <p class="equipnote">보유 장비 · 덤벨 7.5kg×2 · 치닝디핑 · 악력기 — 덤벨 무게는 한 개 기준, 기본 7.5kg으로 채워 둬요.</p>
+    <button class="excljump" id="exclJump" type="button" data-act="gotoLibraryExcl" hidden></button>
+    <div id="exList" class="exlist"></div>
+    <div class="addwrap" id="addWrap" hidden>
+      <button class="btn ghost wide" id="addExBtn" type="button" data-act="togglePicker">+ 운동 추가</button>
+      <div id="addPicker" class="picker" hidden></div>
+    </div>
+    <p class="equipnote" id="startHint">시작 전 미리보기예요. 준비되면 아래 <b>운동 시작</b>을 누르세요. 타이머는 시작을 누를 때부터 흘러요.</p>
+    <button class="btn primary wide startbtn" id="startBtn" type="button" data-act="startSession">운동 시작</button>
+    <div class="sessctl" id="sessionCtl" hidden>
+      <button class="btn ghost" id="pauseBtn" type="button" data-act="togglePause" aria-pressed="false">일시정지</button>
+      <button class="btn danger-ghost" id="cancelBtn" type="button" data-act="askCancelSession">운동 취소</button>
+    </div>
+    <button class="btn primary wide" id="finishBtn" type="button" data-act="finish" hidden>운동 완료</button>
+  </section>
+
+  <section class="view" id="viewRoutines" hidden>
+    <div class="panel goalpanel" id="goalPanel">
+      <button class="goal-head" type="button" id="goalToggle" data-act="toggleGoal" aria-expanded="true">
+        <span class="goal-title">🎯 맞춤 설계</span>
+        <span class="goal-sub" id="goalSummary"></span>
+        <span class="goal-caret" aria-hidden="true">▾</span>
+      </button>
+      <div class="goal-body" id="goalBody">
+        <div class="goal-cond">
+          <div class="goal-glabel"><b>키우고 싶은 세부 부위</b><span class="goal-gcount" id="goalBuildCount"></span></div>
+          <div class="goal-groups" id="goalBuildGroups"></div>
+        </div>
+        <div class="goal-cond">
+          <div class="goal-glabel"><b>빼고 싶은 부위</b><span class="goal-gcount" id="goalCutCount"></span></div>
+          <div class="chiprow" id="goalCutChips"></div>
+          <p class="goalfoot">부분 감량은 체지방이 전신에서 함께 빠져요. 그래서 고른 부위 탄력·고밀도 운동에 전신 유산소를 더해 마무리 세트로 넣어요.</p>
+        </div>
+        <div class="goal-cond">
+          <div class="goal-glabel"><b>주 운동 횟수</b></div>
+          <div class="chiprow" id="goalDaysChips"></div>
+        </div>
+        <div class="goal-cond">
+          <div class="goal-glabel"><b>1회 시간</b></div>
+          <div class="chiprow" id="goalMinsChips"></div>
+        </div>
+        <div class="goal-cond">
+          <div class="goal-glabel"><b>강도</b></div>
+          <div class="chiprow" id="goalLevelChips"></div>
+        </div>
+        <div class="goal-cond">
+          <div class="goal-glabel"><b>🚫 제외할 운동</b><span class="goal-gcount" id="goalExclCount"></span></div>
+          <div class="chiprow" id="goalExclChips"></div>
+          <p class="excl-none" id="goalExclNone">제외한 운동이 없어요. 도감 탭에서 빼고 싶은 운동을 골라 두면 맞춤 루틴에서 빠지고, 해제하면 바로 다시 들어와요.</p>
+          <button class="btn small ghost wide" id="goalExclJumpBtn" type="button" data-act="gotoLibraryExcl">도감에서 제외 운동 설정</button>
+        </div>
+        <button class="btn primary wide" id="goalGenBtn" type="button" data-act="goalGenerate">맞춤 루틴 설계하기</button>
+        <div class="goal-result" id="goalResult"></div>
+      </div>
+    </div>
+    <div class="sec-head">
+      <h2>루틴</h2>
+      <button class="btn small" id="newRoutineBtn" type="button" data-act="newRoutine">+ 새 루틴</button>
+    </div>
+    <div class="panel" id="routineForm" hidden>
+      <h3 id="routineFormTitle">새 루틴</h3>
+      <label class="cfield"><span>루틴 이름</span><input class="text" id="rName" type="text" maxlength="20" placeholder="예: 아침 전신" enterkeyhint="done"></label>
+      <div class="subhead"><span>운동 고르기</span><span class="quiet">탭해서 담기</span></div>
+      <div class="chiprow" id="rPick"></div>
+      <div class="subhead"><span>담은 운동</span><span class="quiet" id="rItemCount"></span></div>
+      <div class="stack" id="rItems"></div>
+      <div class="form-actions">
+        <button class="btn ghost" type="button" data-act="cancelRoutine">취소</button>
+        <button class="btn primary" type="button" data-act="saveRoutine">저장</button>
+      </div>
+    </div>
+    <div id="routineList" class="stack"></div>
+  </section>
+
+  <section class="view" id="viewLibrary" hidden>
+    <div class="panel exclpanel" id="exclPanel">
+      <div class="excl-top">
+        <span class="excl-title">🚫 제외 운동</span>
+        <span class="excl-count zero" id="exclCount">0개</span>
+      </div>
+      <div class="chiprow" id="exclChips"></div>
+      <p class="excl-none" id="exclNone">제외한 운동이 없어요. 그날그날 컨디션에 따라 빼고 싶은 운동을 골라 두면 미리보기와 루틴에서 빠져요.</p>
+      <div class="excl-actions">
+        <button class="btn small" id="exclPickBtn" type="button" data-act="exclPickerToggle" aria-expanded="false" aria-controls="exclPicker">+ 제외할 운동 고르기</button>
+        <button class="btn small danger-ghost" id="exclClearBtn" type="button" data-act="exclClear" disabled>전체 해제</button>
+      </div>
+      <div class="exclpick" id="exclPicker" hidden>
+        <input class="text" id="exclSearch" type="search" data-field="exclQ" placeholder="운동 검색 (예: 스쿼트, 점프, 푸시업, 버피)" autocomplete="off" aria-label="제외할 운동 검색">
+        <div class="chiprow" id="exclMuscleChips"></div>
+        <p class="exclhint" id="exclPickHint"></p>
+        <div class="chiprow" id="exclPickList"></div>
+      </div>
+    </div>
+    <div class="cfield">
+      <input class="text" id="libSearch" type="search" placeholder="운동 검색 (예: 풀업, 코어)" autocomplete="off" aria-label="운동 검색">
+    </div>
+    <div class="chiprow" id="libMuscleChips"></div>
+    <div class="chiprow" id="libEquipChips"></div>
+    <div class="libline">
+      <span id="libCount" class="quiet"></span>
+      <div class="libline-btns">
+        <button class="chip sm" id="libExclOnlyBtn" type="button" data-act="libExclOnly" aria-pressed="false">제외됨만</button>
+        <button class="btn small" type="button" data-act="toggleCustForm">+ 운동 직접 추가</button>
+      </div>
+    </div>
+    <div class="panel" id="custForm" hidden>
+      <h3>운동 직접 추가</h3>
+      <div class="cgrid">
+        <label class="cfield wide"><span>이름</span><input class="text" id="cName" type="text" maxlength="24" placeholder="예: 수건 로우" enterkeyhint="done"></label>
+        <label class="cfield"><span>부위</span><div class="sel"><select class="text" id="cMuscle">
+          <option value="가슴" selected>가슴</option><option value="등">등</option><option value="어깨">어깨</option><option value="팔">팔</option><option value="하체">하체</option><option value="코어">코어</option><option value="전신">전신</option>
+        </select></div></label>
+        <label class="cfield"><span>장비</span><div class="sel"><select class="text" id="cEquip">
+          <option value="맨몸" selected>맨몸</option><option value="덤벨">덤벨</option><option value="치닝디핑">치닝디핑</option><option value="악력기">악력기</option>
+        </select></div></label>
+        <label class="cfield"><span>단위</span><div class="sel"><select class="text" id="cType">
+          <option value="reps" selected>횟수(회)</option><option value="time">시간(초)</option>
+        </select></div></label>
+        <label class="cfield"><span>기본 목표</span><input class="text" id="cReps" type="number" inputmode="numeric" min="1" max="999" value="12"></label>
+        <label class="cfield wide"><span>자세 팁 (선택)</span><input class="text" id="cTip" type="text" maxlength="120" placeholder="자세·호흡 한두 줄"></label>
+      </div>
+      <div class="form-actions">
+        <button class="btn ghost" type="button" data-act="toggleCustForm">취소</button>
+        <button class="btn primary" type="button" data-act="saveCustomEx">추가</button>
+      </div>
+    </div>
+    <div id="libList" class="stack"></div>
+  </section>
+
+  <section class="view" id="viewHistory" hidden>
+    <div class="stats" id="histStats">
+      <div class="stat"><b id="statWeek">0회</b><span>이번 주 운동</span></div>
+      <div class="stat"><b id="statSets">0</b><span>누적 세트</span></div>
+      <div class="stat"><b id="statVol">0kg</b><span>총 볼륨</span></div>
+    </div>
+    <div class="panel">
+      <div class="subhead"><span>이번 주</span><span class="quiet" id="weekRange"></span></div>
+      <div class="weekstrip" id="weekStrip"></div>
+    </div>
+    <div class="sec-head"><h2>최고 기록</h2></div>
+    <div class="prlist" id="prList"></div>
+    <div class="sec-head"><h2>운동 기록</h2></div>
+    <div id="histList" class="stack"></div>
+  </section>
+
+  <section class="view" id="viewSettings" hidden>
+    <div class="sec-head"><h2>☁ 동기화</h2></div>
+    <div class="panel syncpanel" id="syncPanel">
+      <div class="sync-status-box">
+        <span id="syncStatusBadge" class="sync-badge off">로그인 필요</span>
+        <div class="sync-status-text">
+          <p id="syncStatusLabel" class="sync-status-label">Google 로그인으로 동기화 시작</p>
+          <p id="syncStatusSub" class="sync-status-sub">같은 Google 계정으로 폰·PC에서 로그인하면 루틴·맞춤 설계·제외 운동·운동 기록이 실시간으로 동기화돼요.</p>
+        </div>
+      </div>
+      <div id="syncErrorBox" class="sync-error" hidden></div>
+      <div id="syncAuthBox" class="sync-auth-box"></div>
+      <div id="syncConflictBox" class="sync-conflict" hidden></div>
+      <p id="syncSizeWarn" class="hint sync-warn" hidden></p>
+      <p class="hint">같은 Google 계정으로 폰·PC에서 로그인하면 루틴·맞춤 설계·제외 운동·운동 기록이 실시간으로 동기화돼요. 동기화 데이터는 내 계정(uid) 전용 경로(<code>users/{uid}/jaeyunworkout/state</code>, 청크 <code>users/{uid}/jaeyunworkout_chunks/c_0…</code>)에만 저장돼요. jaeyunstudy·jaeyunai 데이터와 섞이지 않아요.</p>
+      <details class="guide sync-advanced" id="syncAdvanced">
+        <summary>고급: 다른 Firebase 프로젝트로 바꾸기 · Firestore 규칙</summary>
+        <div class="guide-body">
+          <label class="field-label" for="syncConfigInput">Firebase 설정 붙여넣기</label>
+          <textarea id="syncConfigInput" class="text sync-cfg" rows="5" placeholder="const firebaseConfig = { ... }" autocomplete="off" autocapitalize="off" spellcheck="false"></textarea>
+          <p class="hint">Firebase 콘솔 → 프로젝트 설정 → 내 앱 → 웹 앱의 설정 코드를 통째로 붙여넣으면 <b>apiKey · authDomain · projectId · appId</b>를 자동으로 골라 저장해요.</p>
+          <p id="syncConfigState" class="hint">기본 연결: jaeyunstudy-df3d9 · jaeyunstudy-df3d9.firebaseapp.com</p>
+          <div class="sync-btn-row">
+            <button type="button" class="btn small primary" id="syncConfigSave" data-act="sync-config-save">설정 저장</button>
+            <button type="button" class="btn small ghost" id="syncConfigReset" data-act="sync-config-reset">설정 초기화</button>
+          </div>
+          <p id="syncConfigMsg" class="hint" hidden></p>
+          <a class="hint" href="https://console.firebase.google.com/" target="_blank" rel="noopener noreferrer">Firebase 콘솔 열기 ↗</a>
+          <p class="hint">설정 초기화를 누르면 이 기기에 저장한 Firebase 설정을 지우고 기본 연결(jaeyunstudy-df3d9)로 돌아가요.</p>
+          <hr class="sync-hr">
+          <div class="field-label">Firestore 보안 규칙 <span class="quiet">(로그인한 본인만 읽고 쓰기)</span></div>
+          <p class="hint">Firebase 콘솔 → Firestore Database → 규칙에 붙여넣고 게시하세요. 기존 규칙이 <code>users/{uid}/{document=**}</code>처럼 하위 경로 전체를 허용하면 그대로 동작해요. <code>app</code> 경로만 허용한다면 아래 두 jaeyunworkout 경로 규칙을 추가해 주세요.</p>
+          <pre id="syncRulesBlock" class="sync-rules"><code></code></pre>
+          <div class="sync-btn-row">
+            <button type="button" class="btn small" id="syncRulesCopy" data-act="sync-rules-copy">규칙 복사</button>
+          </div>
+          <p class="hint">· 다른 Firebase 프로젝트를 붙일 때는 Authentication → Settings → 승인된 도메인에 <code>jaeyunhandsome.github.io</code>를 추가하고 Sign-in method에서 Google을 사용 설정하세요.</p>
+          <p class="hint">· 이 기기 화면 설정(사이드바 접기 <code>jw_sidebar_collapsed</code>), Firebase 설정·로그인 상태(<code>jw_fb_config</code> · <code>jw_sync_meta</code>)는 동기화하지 않아요.</p>
+        </div>
+      </details>
+    </div>
+
+    <div class="sec-head"><h2>백업 · 복원</h2></div>
+    <div class="panel" id="backupPanel">
+      <p class="hint">루틴·맞춤 설계·제외 운동·운동 기록·최고 기록을 JSON 파일 하나로 내보내요. 다른 브라우저나 새 기기에 되돌릴 수 있어요. 계정 정보·비밀 키는 들어가지 않아요.</p>
+      <div class="backup-row">
+        <button id="backupExportBtn" class="btn" type="button" data-act="backup-export">⬇ JSON 백업 내보내기</button>
+        <label class="btn file-btn">⬆ JSON 백업 가져오기<input id="backupImportInput" type="file" accept="application/json,.json" hidden></label>
+      </div>
+      <span id="backupMsg" class="msg-line" role="status"></span>
+    </div>
+
+    <div class="sec-head"><h2>앱 정보</h2></div>
+    <div class="panel">
+      <p class="hint"><b>JaeyunWorkout</b> · 홈트 플랜 독립 사이트 · 데이터는 이 브라우저(<code>hf_*</code> 키)에 저장되고 Google 로그인 시 내 계정 전용 경로로 실시간 동기화돼요.</p>
+      <p class="hint">· 타이머는 <b>운동 시작</b>을 누를 때부터 흘러요 — 자동으로 시작되지 않아요.</p>
+      <p class="hint">· 보유 장비: 덤벨 7.5kg×2 · 치닝디핑 · 악력기 — 72종 운동 모두 이 장비로 할 수 있어요.</p>
+    </div>
+  </section>
+  </main>
+</div>
+
+<div class="restbar" id="restBar" hidden>
+  <div class="restbar-in">
+    <div class="rest-info">
+      <div class="rest-time" id="restTime">01:00</div>
+      <div class="rest-next" id="restNext">휴식 중</div>
+    </div>
+    <button class="btn small" type="button" data-act="restPlus">+15초</button>
+    <button class="btn small primary" type="button" data-act="restSkip">건너뛰기</button>
+  </div>
+</div>
+
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<div class="modal-back" id="modalBack" hidden>
+  <div class="modal" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+    <h3 id="modalTitle"></h3>
+    <div id="modalBody" class="modal-body"></div>
+    <div class="modal-actions">
+      <button class="btn ghost" id="modalCancel" type="button">취소</button>
+      <button class="btn primary" id="modalOk" type="button">확인</button>
+    </div>
+  </div>
+</div>
+
+<div id="ytBank" hidden aria-hidden="true">
+  <a href="https://www.youtube.com/watch?v=IGA9a1RVScU" class="ytbtn" data-yt="pushup">자세 영상 바로 보기 ↗</a>
+  <a href="https://www.youtube.com/watch?v=AZlziJ9Y2qw" class="ytbtn" data-yt="knee_pushup">자세 영상 바로 보기 ↗</a>
+  <a href="https://www.youtube.com/watch?v=rr6eFNNDQdU" class="ytbtn" data-yt="wide_pushup">자세 영상 바로 보기 ↗</a>
+  <a href="https://www.youtube.com/watch?v=3WUUeM07i_Q" class="ytbtn" data-yt="incline_pushup">자세 영상 바로 보기 ↗</a>
+  <a href="https://www.youtube.com/watch?v=Bx4QPVH-J1g" class="ytbtn" data-yt="db_floor_press">자세 영상 바로 보기 ↗</a>
+  <a href="https://www.youtube.com/watch?v=pQSfXvaQGas" class="ytbtn" data-yt="dips">자세 영상 바로 보기 ↗</a>
+  <a href="https://www.youtube.com/watch?v=1yD9EsT-0Ek" class="ytbtn" data-yt="db_incline_press">자세 영상 바로 보기 ↗</a>
+  <a href="https://www.youtube.com/shorts/7a0sQBLvPT0" class="ytbtn" data-yt="decline_pushup">자세 영상 바로 보기 ↗</a>
+  <a href="https://www.youtube.com/watch?v=G2j_lJf6ljk" class="ytbtn" data-yt="db_squeeze_press">자세 영상 바로 보기 ↗</a>
+  <a href="https://www.youtube.com/watch?v=nWhS28U6bCY" class="ytbtn" data-yt="pullup">자세 영상 바로 보기 ↗</a>
+  <a href="https://www.youtube.com/watch?v=tdsTz09ffbY" class="ytbtn" data-yt="chinup">자세 영상 바로 보기 ↗</a>
+  <a href="https://www.youtube.com/watch?v=gbPURTSxQLY" class="ytbtn" data-yt="neg_pullup">자세 영상 바로 보기 ↗</a>
+  <a href="https://www.youtube.com/watch?v=r7DiWCRhr1k" class="ytbtn" data-yt="db_one_arm_row">자세 영상 바로 보기 ↗</a>
+  <a href="https://www.youtube.com/watch?v=mqw8Zqj687Q" class="ytbtn" data-yt="db_bent_row">자세 영상 바로 보기 ↗</a>
+  <a href="https://www.youtube.com/watch?v=vGIY3D9digk" class="ytbtn" data-yt="db_reverse_fly">자세 영상 바로 보기 ↗</a>
+  <a href="https://www.youtube.com/watch?v=L-2kwLbvTQo" class="ytbtn" data-yt="towel_pulldown">자세 영상 바로 보기 ↗</a>
+  <a href="https://www.youtube.com/watch?v=dA8Kf8uRSCc" class="ytbtn" data-yt="superman_hold">자세 영상 바로 보기 ↗</a>
+  <a href="https://www.youtube.com/watch?v=Qc4L9I3pHnw" class="ytbtn" data-yt="db_pullover">자세 영상 바로 보기 ↗</a>
+  <a href="https://www.youtube.com/watch?v=IK3sH7wOAWE" class="ytbtn" data-yt="wide_pullup">자세 영상 바로 보기 ↗</a>
+  <a href="https://www.youtube.com/watch?v=tImomBJFc28" class="ytbtn" data-yt="inverted_row">자세 영상 바로 보기 ↗</a>
+  <a href="https://www.youtube.com/watch?v=rYDyCcZ1ZXY" class="ytbtn" data-yt="db_shrug">자세 영상 바로 보기 ↗</a>
+  <a href="https://www.youtube.com/watch?v=DPdRXMq_JVc" class="ytbtn" data-yt="db_shoulder_press">자세 영상 바로 보기 ↗</a>
+  <a href="https://www.youtube.com/watch?v=YdhHnZxcpgY" class="ytbtn" data-yt="db_lateral_raise">자세 영상 바로 보기 ↗</a>
+  <a href="https://www.youtube.com/watch?v=CH9JzDStL3U" class="ytbtn" data-yt="db_front_raise">자세 영상 바로 보기 ↗</a>
+  <a href="https://www.youtube.com/watch?v=rWnpH-RGdmA" class="ytbtn" data-yt="pike_pushup">자세 영상 바로 보기 ↗</a>
+  <a href="https://www.youtube.com/watch?v=q2gPwSHL4oo" class="ytbtn" data-yt="db_arnold_press">자세 영상 바로 보기 ↗</a>
+  <a href="https://www.youtube.com/shorts/CgAdfBs9JfA" class="ytbtn" data-yt="db_upright_row">자세 영상 바로 보기 ↗</a>
+  <a href="https://www.youtube.com/watch?v=gCU0mbOZnXw" class="ytbtn" data-yt="db_bent_over_raise">자세 영상 바로 보기 ↗</a>
+  <a href="https://www.youtube.com/shorts/jDafIn0WMUw" class="ytbtn" data-yt="chair_dips">자세 영상 바로 보기 ↗</a>
+  <a href="https://www.youtube.com/watch?v=4OCln88RJgo" class="ytbtn" data-yt="db_triceps_ext">자세 영상 바로 보기 ↗</a>
+  <a href="https://www.youtube.com/watch?v=cBSD6mQIPQk" class="ytbtn" data-yt="db_bicep_curl">자세 영상 바로 보기 ↗</a>
+  <a href="https://www.youtube.com/watch?v=NyW2fT2gQhM" class="ytbtn" data-yt="db_hammer_curl">자세 영상 바로 보기 ↗</a>
+  <a href="https://www.youtube.com/watch?v=t2cR426fFx0" class="ytbtn" data-yt="diamond_pushup">자세 영상 바로 보기 ↗</a>
+  <a href="https://www.youtube.com/watch?v=AbOUz070DC4" class="ytbtn" data-yt="db_kickback">자세 영상 바로 보기 ↗</a>
+  <a href="https://www.youtube.com/watch?v=MIUpKq9p2oA" class="ytbtn" data-yt="db_concentration_curl">자세 영상 바로 보기 ↗</a>
+  <a href="https://www.youtube.com/watch?v=xY8c6LcLRao" class="ytbtn" data-yt="db_wrist_curl">자세 영상 바로 보기 ↗</a>
+  <a href="https://www.youtube.com/watch?v=6w0d3mfz25o" class="ytbtn" data-yt="dead_hang">자세 영상 바로 보기 ↗</a>
+  <a href="https://www.youtube.com/watch?v=yFeHEmjOFro" class="ytbtn" data-yt="gripper_squeeze">자세 영상 바로 보기 ↗</a>
+  <a href="https://www.youtube.com/watch?v=Zw-7zAWNTGs" class="ytbtn" data-yt="gripper_hold">자세 영상 바로 보기 ↗</a>
+  <a href="https://www.youtube.com/watch?v=OOVkdSie08A" class="ytbtn" data-yt="gripper_neg">자세 영상 바로 보기 ↗</a>
+  <a href="https://www.youtube.com/shorts/0OWbS1WiUGU" class="ytbtn" data-yt="db_goblet_squat">자세 영상 바로 보기 ↗</a>
+  <a href="https://www.youtube.com/watch?v=6GThqmUpM8E" class="ytbtn" data-yt="db_lunge">자세 영상 바로 보기 ↗</a>
+  <a href="https://www.youtube.com/watch?v=hQgFixeXdZo" class="ytbtn" data-yt="db_rdl">자세 영상 바로 보기 ↗</a>
+  <a href="https://www.youtube.com/watch?v=PhTDzR0TpZs" class="ytbtn" data-yt="glute_bridge">자세 영상 바로 보기 ↗</a>
+  <a href="https://www.youtube.com/watch?v=qHC8Ai9zC-Q" class="ytbtn" data-yt="calf_raise">자세 영상 바로 보기 ↗</a>
+  <a href="https://www.youtube.com/watch?v=PlDqgNcJJ2U" class="ytbtn" data-yt="bodyweight_squat">자세 영상 바로 보기 ↗</a>
+  <a href="https://www.youtube.com/watch?v=XULOKw4E4P4" class="ytbtn" data-yt="wall_sit">자세 영상 바로 보기 ↗</a>
+  <a href="https://www.youtube.com/watch?v=vLuhN_glFZ8" class="ytbtn" data-yt="db_bulgarian_split_squat">자세 영상 바로 보기 ↗</a>
+  <a href="https://www.youtube.com/watch?v=29OfN4ztW_g" class="ytbtn" data-yt="db_hip_thrust">자세 영상 바로 보기 ↗</a>
+  <a href="https://www.youtube.com/watch?v=upOhWu7YsrM" class="ytbtn" data-yt="db_sumo_squat">자세 영상 바로 보기 ↗</a>
+  <a href="https://www.youtube.com/watch?v=DxUNi119Qzs" class="ytbtn" data-yt="db_step_up">자세 영상 바로 보기 ↗</a>
+  <a href="https://www.youtube.com/watch?v=ERiup8Ag3yc" class="ytbtn" data-yt="single_leg_rdl">자세 영상 바로 보기 ↗</a>
+  <a href="https://www.youtube.com/watch?v=qPd73snQfUs" class="ytbtn" data-yt="single_calf_raise">자세 영상 바로 보기 ↗</a>
+  <a href="https://www.youtube.com/watch?v=iC_fu-XjNPo" class="ytbtn" data-yt="hanging_knee_raise">자세 영상 바로 보기 ↗</a>
+  <a href="https://www.youtube.com/watch?v=tPJTfJGHE6s" class="ytbtn" data-yt="hanging_leg_raise">자세 영상 바로 보기 ↗</a>
+  <a href="https://www.youtube.com/watch?v=Zq8nRY9P_cM" class="ytbtn" data-yt="plank">자세 영상 바로 보기 ↗</a>
+  <a href="https://www.youtube.com/watch?v=eN2LaBLts7s" class="ytbtn" data-yt="dead_bug">자세 영상 바로 보기 ↗</a>
+  <a href="https://www.youtube.com/watch?v=FscNBbxpu58" class="ytbtn" data-yt="mountain_climber">자세 영상 바로 보기 ↗</a>
+  <a href="https://www.youtube.com/watch?v=itL2xqQYlgk" class="ytbtn" data-yt="db_russian_twist">자세 영상 바로 보기 ↗</a>
+  <a href="https://www.youtube.com/watch?v=fbGDQGHxvHk" class="ytbtn" data-yt="leg_raise">자세 영상 바로 보기 ↗</a>
+  <a href="https://www.youtube.com/watch?v=9dNL_mtObGQ" class="ytbtn" data-yt="side_plank">자세 영상 바로 보기 ↗</a>
+  <a href="https://www.youtube.com/watch?v=MCeNJ5Mgx4A" class="ytbtn" data-yt="crunch">자세 영상 바로 보기 ↗</a>
+  <a href="https://www.youtube.com/watch?v=GnOtkztXWQs" class="ytbtn" data-yt="db_crunch">자세 영상 바로 보기 ↗</a>
+  <a href="https://www.youtube.com/watch?v=f1KNK313cZQ" class="ytbtn" data-yt="reverse_crunch">자세 영상 바로 보기 ↗</a>
+  <a href="https://www.youtube.com/watch?v=44DazvtgpGE" class="ytbtn" data-yt="db_side_bend">자세 영상 바로 보기 ↗</a>
+  <a href="https://www.youtube.com/watch?v=1we3bh9uhqY" class="ytbtn" data-yt="bicycle_crunch">자세 영상 바로 보기 ↗</a>
+  <a href="https://www.youtube.com/watch?v=qLBImHhCXSw" class="ytbtn" data-yt="burpee">자세 영상 바로 보기 ↗</a>
+  <a href="https://www.youtube.com/watch?v=MY6sCxMq5Zk" class="ytbtn" data-yt="jumping_jack">자세 영상 바로 보기 ↗</a>
+  <a href="https://www.youtube.com/watch?v=LA885CMp1yw" class="ytbtn" data-yt="db_thruster">자세 영상 바로 보기 ↗</a>
+  <a href="https://www.youtube.com/watch?v=82pdtHaANGk" class="ytbtn" data-yt="high_knees">자세 영상 바로 보기 ↗</a>
+  <a href="https://www.youtube.com/watch?v=PVNB0RN5XHU" class="ytbtn" data-yt="db_swing">자세 영상 바로 보기 ↗</a>
+  <a href="https://www.youtube.com/watch?v=wWsKb-39Aek" class="ytbtn" data-yt="shadow_boxing">자세 영상 바로 보기 ↗</a>
+  <a href="https://www.youtube.com/" class="ytbtn" data-yt="search">유튜브에서 검색하기 ↗</a>
+</div>
+
+<noscript><p style="padding:24px;color:#eef2f7;background:#090c10">JaeyunWorkout는 JavaScript가 필요해요. 브라우저에서 JavaScript를 켜 주세요.</p></noscript>
+<script src="./core.js"></script>
+<script src="./app.js"></script>
+</body>
+</html>
