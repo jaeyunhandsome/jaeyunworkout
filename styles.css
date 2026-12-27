@@ -642,6 +642,33 @@
   .file-btn { cursor: pointer; }
   .msg-line { font-size: 12.5px; color: var(--quiet); min-height: 1em; overflow-wrap: anywhere; }
 
+
+  /* 서랍 메뉴: 설정 항목은 동기화 카드 바로 위(하단) */
+  .top .tab-settings { margin-top: auto; }
+  .top .sb-sync { margin-top: 8px; }
+
+  /* 모바일 + 사이드바 접기 끔: 서랍 대신 상단 탭바 */
+  @media (max-width: 899.98px) {
+    body.sidebar-collapse-off #drawerOpenBtn,
+    body.sidebar-collapse-off .drawer-scrim { display: none !important; }
+    body.sidebar-collapse-off .top {
+      position: static; transform: none; width: auto; z-index: auto;
+      background: rgba(9, 12, 16, .96);
+      border-right: 0; border-bottom: 1px solid var(--line);
+      padding: 0 8px; overflow: visible; box-shadow: none;
+    }
+    body.sidebar-collapse-off .top .brand,
+    body.sidebar-collapse-off .top .sb-sync,
+    body.sidebar-collapse-off .top .tab-settings { display: none !important; }
+    body.sidebar-collapse-off .top .tabbar { flex-direction: row; gap: 2px; }
+    body.sidebar-collapse-off .top .tab {
+      flex: 1 1 0; justify-content: center; padding: 0 2px;
+      font-size: 13.5px; text-align: center;
+    }
+    body.sidebar-collapse-off .t-full { display: none; }
+    body.sidebar-collapse-off .t-short { display: inline; }
+  }
+
   /* ============================================================ PC (≥900px): 사이드바 + 다단 그리드 */
   @media (min-width: 900px) {
     .wrap {
@@ -690,7 +717,7 @@
     }
     .t-full { display: inline; }
     .t-short { display: none; }
-    .sb-sync { display: flex; width: calc(100% - 54px); }
+    .sb-sync { display: flex; width: calc(100% - 54px); margin-top: auto; }
     /* PC: 톱니바퀴는 사이드바 하단 동기화 카드 오른쪽에 아이콘만 표시 */
     .top .settings-gear {
       display: inline-flex; position: absolute; right: 10px; bottom: 18px; margin: 0;

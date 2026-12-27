@@ -2039,7 +2039,7 @@ function notifyLocalWrite(key) {
 }
 
 /* ============================================================ 사이드바 접기/펼치기 (PC ≥900px)
- * jaeyunstudy/jaeyunai와 같은 방식: body.sidebar-collapsed + localStorage.jw_sidebar_collapsed. 모바일(<900px)은 영향 없음. */
+ * jaeyunstudy/jaeyunai와 같은 방식: body.sidebar-collapsed + localStorage.jw_sidebar_collapsed. 모바일(<900px)에서는 끄면 서랍 대신 상단 탭바(body.sidebar-collapse-off). */
 function isSidebarCollapsed() { return lsGet('jw_sidebar_collapsed') === '1'; }
 function isSidebarCollapseEnabled() { return lsGet('jw_sidebar_collapse_enabled') !== '0'; }
 function applySidebar() {
@@ -2049,6 +2049,7 @@ function applySidebar() {
     if (document.body && document.body.classList) {
       document.body.classList.toggle('sidebar-collapsed', collapsed);
       document.body.classList.toggle('sidebar-collapse-off', !enabled);
+      if (!enabled) document.body.classList.remove('drawer-open');
     }
   } catch (e) {}
   var open = el('sidebarOpenBtn');
@@ -2065,6 +2066,7 @@ function toggleSidebar() {
 }
 /* ---------- 모바일 메뉴 서랍 (JaeyunAI 방식: 왼쪽 오버레이 + 딤) ---------- */
 function openDrawer() {
+  if (!isSidebarCollapseEnabled()) return;
   document.body.classList.add('drawer-open');
   var b = el('drawerOpenBtn');
   if (b) b.setAttribute('aria-expanded', 'true');
@@ -2079,7 +2081,7 @@ function setSidebarCollapseEnabled(enabled) {
   try { localStorage.setItem('jw_sidebar_collapse_enabled', enabled ? '1' : '0'); } catch (e) {}
   applySidebar();
   renderSettings();
-  toast(enabled ? '사이드바 접기를 켰어요' : '사이드바를 고정 표시해요');
+  toast(enabled ? '사이드바 접기를 켰어요' : '사이드바 접기를 껐어요');
 }
 
 /* ============================================================ 스냅샷 · 로컬 반영
