@@ -563,9 +563,10 @@
   .switch-knob { display: block; width: 24px; height: 24px; border-radius: 50%; background: var(--quiet); transition: transform .15s, background .15s; }
   .switch.on { background: #a78bfa; border-color: #a78bfa; }
   .switch.on .switch-knob { transform: translateX(24px); background: #110e1d; }
+  .sb-foot { display: flex; align-items: stretch; gap: 8px; width: 100%; margin-top: auto; }
   .sb-sync {
-    display: flex; align-items: center; gap: 8px; width: 100%;
-    margin-top: auto; padding: 10px; min-height: 44px;
+    display: flex; align-items: center; gap: 8px; flex: 1 1 auto; width: 100%;
+    padding: 10px; min-height: 44px;
     border: 1px solid var(--line); border-radius: 12px; background: var(--panel); color: var(--text);
     text-align: left; cursor: pointer; min-width: 0;
     transition: border-color .15s;
@@ -664,7 +665,7 @@
 
   /* 서랍 메뉴: 설정 항목은 동기화 카드 바로 위(하단) */
   .top .tab-settings { margin-top: auto; }
-  .top .sb-sync { margin-top: 8px; }
+  .top .sb-foot { margin-top: 8px; }
 
   /* 모바일 + 사이드바 접기 끔: 서랍 대신 상단 탭바 */
   @media (max-width: 899.98px) {
@@ -677,7 +678,7 @@
       padding: 0 8px; overflow: visible; box-shadow: none;
     }
     body.sidebar-collapse-off .top .brand,
-    body.sidebar-collapse-off .top .sb-sync,
+    body.sidebar-collapse-off .top .sb-foot,
     body.sidebar-collapse-off .top .tab-settings { display: none !important; }
     body.sidebar-collapse-off .top .tabbar { flex-direction: row; gap: 2px; }
     body.sidebar-collapse-off .top .tab {
@@ -736,10 +737,11 @@
     }
     .t-full { display: inline; }
     .t-short { display: none; }
-    .sb-sync { display: flex; width: calc(100% - 54px); margin-top: auto; }
-    /* PC: 톱니바퀴는 사이드바 하단 동기화 카드 오른쪽에 아이콘만 표시 */
+    .top .sb-foot { margin-top: auto; }
+    .sb-sync { display: flex; }
+    /* PC: 톱니바퀴는 동기화 카드 오른쪽 같은 행에 아이콘만 표시 (카드 너비는 탭 행과 정렬) */
     .top .settings-gear {
-      display: inline-flex; position: absolute; right: 10px; bottom: 18px; margin: 0;
+      display: inline-flex; position: static; flex: 0 0 auto; align-self: center; margin: 0;
     }
     #main {
       grid-column: 2;
@@ -823,12 +825,12 @@
     white-space: pre-wrap; overflow-wrap: anywhere; min-width: 0;
   }
   .coach-msg.user .coach-text { background: var(--purple-soft); border-color: var(--purple-line); }
-  .coach-input-row { display: flex; gap: 8px; align-items: flex-end; }
+  .coach-input-row { display: flex; gap: 8px; align-items: stretch; }
   .coach-input {
-    flex: 1 1 auto; height: auto; min-height: 48px; padding: 10px 12px;
+    flex: 1 1 auto; height: auto; min-height: 56px; padding: 10px 12px;
     resize: vertical; line-height: 1.5;
   }
-  .coach-input-row .btn { flex: 0 0 auto; min-height: 48px; }
+  .coach-input-row .btn { flex: 0 0 auto; align-self: stretch; min-height: 56px; }
 
   /* ---------- v10: 과부하·RPE·슈퍼세트·워밍업·메모·스케줄·캘린더·체중 ---------- */
   .banner { border: 1px solid var(--line); border-radius: 16px; padding: 10px 14px; font-size: 13.5px; line-height: 1.55; background: var(--card); margin-bottom: 12px; }
