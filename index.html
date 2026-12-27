@@ -36,7 +36,6 @@
       <button class="tab" type="button" id="tabCoach" role="tab" aria-selected="false" data-act="tab" data-tab="coach"><span class="t-full">AI 코치</span><span class="t-short">코치</span></button>
       <button class="tab" type="button" id="tabSettings" role="tab" aria-selected="false" data-act="tab" data-tab="settings"><span class="t-full">설정 · 동기화</span><span class="t-short">설정</span></button>
     </nav>
-    <div class="authbox" id="authBox" aria-label="Google 계정"></div>
     <button id="sbSyncBtn" class="sb-sync" type="button" data-act="tab" data-tab="settings" aria-label="클라우드 동기화 설정 열기">
       <span id="sbSyncDot" class="sb-sync-dot" aria-hidden="true"></span>
       <span class="sb-sync-meta"><span id="sbSyncLabel" class="sb-sync-label">☁ 동기화</span><span id="sbSyncSub" class="sb-sync-sub">Google 로그인으로 폰·PC 동기화</span></span>
@@ -265,7 +264,8 @@
         </div>
       </div>
       <div id="syncErrorBox" class="sync-error" hidden></div>
-      <div id="syncAuthBox" class="sync-auth-box"></div>
+      <div class="field-label">Google 계정</div>
+      <div id="syncAuthBox" class="sync-auth-box" aria-label="Google 계정"></div>
       <div id="syncConflictBox" class="sync-conflict" hidden></div>
       <p id="syncSizeWarn" class="hint sync-warn" hidden></p>
       <p class="hint">같은 Google 계정으로 폰·PC에서 로그인하면 루틴·맞춤 설계·제외 운동·운동 기록이 실시간으로 동기화돼요. 동기화 데이터는 내 계정(uid) 전용 경로(<code>users/{uid}/jaeyunworkout/state</code>, 청크 <code>users/{uid}/jaeyunworkout_chunks/c_0…</code>)에만 저장돼요. jaeyunstudy·jaeyunai 데이터와 섞이지 않아요.</p>

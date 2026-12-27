@@ -429,7 +429,7 @@
 
   /* ============================================================ 레이아웃 (모바일 우선)
      · 모바일(<900px): 상단 고정 헤더(브랜드 + 5등분 탭바) → 세로 한 줄
-     · PC(≥900px): 왼쪽 232px 사이드바(브랜드·6탭·계정·동기화 상태) + 가운데 정렬 본문 + 다단 카드 그리드
+     · PC(≥900px): 왼쪽 232px 사이드바(브랜드·6탭·동기화 상태) + 가운데 정렬 본문 + 다단 카드 그리드
      · 접기: ◧ → body.sidebar-collapsed · 본문 좌측 상단 ☰로 다시 열기 (jw_sidebar_collapsed) */
   .wrap {
     max-width: 760px;
@@ -651,28 +651,6 @@
 
   .skip-link { position: absolute; left: -9999px; top: 0; z-index: 100; background: var(--purple); color: var(--on-purple); padding: 10px 14px; border-radius: 0 0 10px 0; font-weight: 700; text-decoration: none; }
   .skip-link:focus { left: 0; }
-
-  /* ---------- 계정 버튼 (모바일 헤더 · PC 사이드바) ---------- */
-  .authbox {
-    display: flex; align-items: center; gap: 8px; min-width: 0;
-    padding: 0 0 8px;
-  }
-  .auth-avatar { width: 30px; height: 30px; flex-basis: 30px; font-size: 13px; }
-  .auth-meta { flex: 1 1 auto; min-width: 0; display: flex; flex-direction: column; gap: 0; }
-  .auth-email { font-size: 12.5px; font-weight: 700; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-  .auth-sub { font-size: 11px; color: var(--quiet); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-  .auth-btn { flex: 0 0 auto; }
-  .auth-login { flex: 0 0 auto; }
-  .auth-login-sub { flex: 1 1 auto; }
-  @media (min-width: 900px) {
-    .authbox {
-      margin-top: auto; padding: 10px; border: 1px solid var(--line);
-      border-radius: 12px; background: var(--panel); flex-wrap: wrap;
-    }
-    .auth-login { flex: 1 1 100%; }
-    .auth-login-sub { flex: 1 1 100%; text-align: center; }
-    .sb-sync { margin-top: 8px; }
-  }
 
   /* ---------- 근육 회복 · 부위별 분포 ---------- */
   .recrow {
