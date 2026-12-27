@@ -33,7 +33,8 @@
     -webkit-tap-highlight-color: transparent;
     overflow-x: clip;
   }
-  button, input, select { font-family: inherit; }
+  button, input, select, textarea { font-family: inherit; }
+  .ic { flex: 0 0 auto; display: inline-block; vertical-align: -0.12em; }
   .tab {
     appearance: none; border: 0; border-radius: 12px; background: transparent;
     color: var(--quiet); font-size: 14px; font-weight: 600;
@@ -168,10 +169,14 @@
   }
   .chk.on { background: var(--purple); border-color: var(--purple); color: var(--on-purple); }
   .chk:active { transform: scale(.94); }
-  .exfoot { display: flex; gap: 8px; flex-wrap: wrap; justify-content: space-between; }
+  .exfoot { display: flex; flex-direction: column; gap: 8px; }
+  .exfoot-row { display: flex; gap: 8px; }
+  .exfoot-row .mini { flex: 1 1 auto; white-space: nowrap; }
+  .exfoot-row .mini.iconbtn { flex: 0 0 44px; padding: 0; }
   .mini {
     appearance: none; border: 1px solid var(--line); border-radius: 12px; background: var(--panel);
     color: var(--blue); font-size: 12.5px; font-weight: 600; min-height: 44px; padding: 0 12px; cursor: pointer;
+    display: inline-flex; align-items: center; justify-content: center; gap: 5px;
   }
   .mini.quietbtn { color: var(--quiet); }
   .mini.danger-ghost { color: var(--danger); border-color: rgba(248, 113, 113, .4); background: transparent; }
@@ -180,7 +185,7 @@
   .picker { background: var(--card); border: 1px solid var(--line); border-radius: 16px; padding: 12px; }
 
   .sec-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 2px 2px 0; }
-  .sec-head h2 { margin: 0; font-size: 16px; font-weight: 800; }
+  .sec-head h2 { margin: 0; font-size: 16px; font-weight: 800; display: flex; align-items: center; gap: 6px; }
   .panel {
     background: var(--card); border: 1px solid var(--line); border-radius: 18px;
     padding: 14px 12px; display: flex; flex-direction: column; gap: 10px; min-width: 0;
@@ -203,8 +208,9 @@
   .sel { position: relative; min-width: 0; }
   .sel select { appearance: none; -webkit-appearance: none; padding-right: 30px; }
   .sel::after {
-    content: '▾'; position: absolute; right: 12px; top: 50%; transform: translateY(-50%);
-    color: var(--quiet); pointer-events: none; font-size: 12px;
+    content: ''; position: absolute; right: 12px; top: 50%; transform: translateY(-50%);
+    width: 14px; height: 14px; pointer-events: none; opacity: .65;
+    background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%2394a1b3' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6 9l6 6 6-6'/%3E%3C/svg%3E") center / contain no-repeat;
   }
   .form-actions { display: flex; gap: 8px; }
   .form-actions .btn { flex: 1; }
@@ -342,7 +348,7 @@
   }
   .goal-title { font-size: 16px; font-weight: 800; white-space: nowrap; }
   .goal-sub { flex: 1; min-width: 0; font-size: 12px; color: var(--quiet); text-align: right; overflow-wrap: anywhere; }
-  .goal-caret { font-size: 12px; color: var(--quiet); flex: 0 0 auto; transition: transform .15s; }
+  .goal-caret { color: var(--quiet); flex: 0 0 auto; display: inline-flex; transition: transform .15s; }
   .goal-head[aria-expanded="false"] .goal-caret { transform: rotate(-90deg); }
   .goal-body { display: flex; flex-direction: column; gap: 12px; min-width: 0; }
   .goal-groups { display: flex; flex-direction: column; gap: 10px; min-width: 0; }
@@ -393,7 +399,7 @@
   .excl-actions { display: flex; gap: 8px; flex-wrap: wrap; min-width: 0; }
   .excl-actions .btn { flex: 1 1 140px; }
   .chip.exclchip { border-color: var(--purple-line); background: var(--purple-soft); color: var(--text); }
-  .chip.exclchip .x { color: var(--purple); font-weight: 800; margin-left: 2px; }
+  .chip.exclchip .ic { color: var(--purple); margin-left: 2px; }
   .exclpick {
     display: flex; flex-direction: column; gap: 8px; min-width: 0;
     background: var(--panel); border: 1px solid var(--line); border-radius: 14px; padding: 10px;
@@ -424,8 +430,6 @@
   .libcard.excluded .libhead .libname { color: var(--quiet); }
   .rlist-mini span.excluded { color: var(--quiet); text-decoration: line-through; border-style: dashed; }
   .pday-empty { font-size: 12.5px; color: var(--quiet); line-height: 1.5; }
-  .tipact { margin-top: 8px; display: flex; }
-  .tipact .mini { flex: 1 1 auto; }
 
   /* ============================================================ 레이아웃 (모바일 우선)
      · 모바일(<900px): 상단 바(☰+브랜드+⚙) + 왼쪽 오버레이 서랍(메뉴·동기화)
@@ -509,7 +513,8 @@
     transition: background .15s, color .15s;
   }
   .tab.on { color: var(--purple); background: var(--purple-soft); }
-  .t-full { display: inline; }
+  .t-full { display: inline-flex; align-items: center; gap: 6px; }
+  .tab { gap: 6px; }
   .t-short { display: none; }
   .sidebar-toggle {
     display: none; appearance: none; align-items: center; justify-content: center;
@@ -560,7 +565,8 @@
   .sb-sync-dot.warn { background: #fbbf24; }
   .sb-sync-dot.err { background: var(--danger); }
   .sb-sync-meta { flex: 1 1 auto; min-width: 0; display: flex; flex-direction: column; gap: 1px; }
-  .sb-sync-label { font-size: 12px; font-weight: 700; line-height: 1.35; white-space: normal; word-break: keep-all; overflow-wrap: anywhere; }
+  .sb-sync-label { font-size: 12px; font-weight: 700; line-height: 1.35; white-space: normal; word-break: keep-all; overflow-wrap: anywhere; display: flex; align-items: center; gap: 5px; }
+  .sb-sync-label .ic { color: var(--purple); }
   .sb-sync-sub { font-size: 11px; color: var(--quiet); line-height: 1.35; white-space: normal; word-break: keep-all; overflow-wrap: anywhere; }
   #main {
     min-width: 0; width: 100%;
@@ -617,7 +623,9 @@
   .sync-conflict-title { margin: 0; font-size: 14px; font-weight: 800; }
   .sync-conflict-actions { display: flex; gap: 8px; flex-wrap: wrap; }
   .sync-conflict-actions .btn { flex: 1 1 110px; }
-  .sync-warn { color: #fbbf24; }
+  .sync-warn { color: #fbbf24; display: flex; align-items: flex-start; gap: 6px; }
+  .sync-warn .ic { margin-top: 2px; }
+  .excljump-in { display: inline-flex; align-items: center; gap: 5px; }
   .sync-cfg {
     height: auto; min-height: 104px; padding: 10px 12px; resize: vertical;
     font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;

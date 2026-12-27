@@ -659,7 +659,7 @@ function renderBuilder() {
   var ph = '';
   allExercises().forEach(function (ex) {
     var on = !!sel[ex.id];
-    ph += '<button class="chip pickchip' + (on ? ' on' : '') + '" type="button" data-act="pickEx" data-ex="' + esc(ex.id) + '" aria-pressed="' + on + '"><span class="pickwrap"><span>' + (on ? '✓ ' : '') + esc(ex.name) + '</span></span></button>';
+    ph += '<button class="chip pickchip' + (on ? ' on' : '') + '" type="button" data-act="pickEx" data-ex="' + esc(ex.id) + '" aria-pressed="' + on + '"><span class="pickwrap"><span>' + (on ? icon('check', 13) : '') + esc(ex.name) + '</span></span></button>';
   });
   el('rPick').innerHTML = ph;
   var ih = '';
@@ -984,7 +984,7 @@ function renderExcluded() {
   var chips = '';
   list.forEach(function (id) {
     var ex = exById(id);
-    chips += '<button class="chip sm exclchip" type="button" data-act="exclToggle" data-ex="' + esc(id) + '" aria-label="' + esc(ex.name) + ' 제외 해제"><span>' + esc(ex.name) + '</span><span class="x" aria-hidden="true">×</span></button>';
+    chips += '<button class="chip sm exclchip" type="button" data-act="exclToggle" data-ex="' + esc(id) + '" aria-label="' + esc(ex.name) + ' 제외 해제"><span>' + esc(ex.name) + '</span>' + icon('x', 12) + '</button>';
   });
   var mh = '';
   MUSCLES.forEach(function (m) {
@@ -995,13 +995,13 @@ function renderExcluded() {
   var ph = '';
   pool.forEach(function (ex) {
     var on = isExcluded(ex.id);
-    ph += '<button class="chip sm pickchip' + (on ? ' on' : '') + '" type="button" data-act="exclToggle" data-ex="' + esc(ex.id) + '" aria-pressed="' + (on ? 'true' : 'false') + '"><span class="pickwrap"><span>' + (on ? '✓ ' : '+ ') + esc(ex.name) + ' <span class="q">· ' + esc(ex.muscle) + '</span></span></span></button>';
+    ph += '<button class="chip sm pickchip' + (on ? ' on' : '') + '" type="button" data-act="exclToggle" data-ex="' + esc(ex.id) + '" aria-pressed="' + (on ? 'true' : 'false') + '"><span class="pickwrap"><span>' + (on ? icon('check', 13) : '+ ') + esc(ex.name) + ' <span class="q">· ' + esc(ex.muscle) + '</span></span></span></button>';
   });
   var hint = '탭해서 제외하거나 다시 넣을 수 있어요 · 보기 ' + pool.length + '개';
   var jEl = el('exclJump');
   if (jEl) {
     jEl.hidden = !cnt;
-    jEl.innerHTML = cnt ? '<span>🚫 제외 <b>' + cnt + '</b>개 · 도감에서 관리 →</span>' : '';
+    jEl.innerHTML = cnt ? '<span class="excljump-in">' + icon('ban', 14) + ' 제외 <b>' + cnt + '</b>개 · 도감에서 관리</span>' + icon('arrowR', 14) : '';
   }
   ['excl', 'goalExcl'].forEach(function (p) {
     var cEl = el(p + 'Chips');
@@ -1043,7 +1043,7 @@ function setRowHTML(en, st, i, isTime) {
     h += '<span class="fld bw" aria-hidden="true">—</span>';
   }
   h += '<label class="fld"><input class="num" type="number" inputmode="numeric" step="1" min="0" max="999" data-field="r" data-ex="' + esc(en.exId) + '" data-i="' + i + '" value="' + st.r + '" aria-label="' + esc(en.name) + ' ' + (i + 1) + '세트 ' + (isTime ? '초' : '횟수') + '"><span class="unit">' + (isTime ? '초' : '회') + '</span></label>';
-  h += '<button class="chk' + (st.done ? ' on' : '') + '" type="button" data-act="toggleSet" data-ex="' + esc(en.exId) + '" data-i="' + i + '" aria-pressed="' + (st.done ? 'true' : 'false') + '" aria-label="' + esc(en.name) + ' ' + (i + 1) + '세트 완료">✓</button>';
+  h += '<button class="chk' + (st.done ? ' on' : '') + '" type="button" data-act="toggleSet" data-ex="' + esc(en.exId) + '" data-i="' + i + '" aria-pressed="' + (st.done ? 'true' : 'false') + '" aria-label="' + esc(en.name) + ' ' + (i + 1) + '세트 완료">' + icon('check', 20) + '</button>';
   h += '</li>';
   return h;
 }
@@ -1065,21 +1065,22 @@ function exerciseCardHTML(en) {
   }
   h += '</div>';
   h += '<div class="exmeta"><b>' + esc(en.muscle) + (ex && ex.also ? ' · ' + esc(ex.also) : '') + '</b> · ' + done + '/' + en.sets.length + '세트' + (en.equip === '덤벨' ? ' · <span class="ownnote">7.5kg×2 보유</span>' : '') + '</div>';
-  if (ex && state.tipOpen[en.exId]) h += artTipHTML(ex, true);
+  if (ex && state.tipOpen[en.exId]) h += artTipHTML(ex);
   var tgt = ex ? overloadTarget(ex) : null;
   if (tgt) h += '<p class="overload">' + esc(tgt.text) + '</p>';
   h += '<ol class="sets">';
   en.sets.forEach(function (st, i) { h += setRowHTML(en, st, i, isTime); });
   h += '</ol>';
   h += rpeRowHTML(en);
-  h += '<div class="exfoot">';
+  h += '<div class="exfoot"><div class="exfoot-row">';
   h += '<button class="mini" type="button" data-act="addSet" data-ex="' + esc(en.exId) + '">+ 세트 추가</button>';
-  h += '<button class="mini quietbtn" type="button" data-act="moveUp" data-ex="' + esc(en.exId) + '" aria-label="위로 이동">↑</button>';
-  h += '<button class="mini quietbtn" type="button" data-act="moveDown" data-ex="' + esc(en.exId) + '" aria-label="아래로 이동">↓</button>';
+  h += '<button class="mini quietbtn iconbtn" type="button" data-act="moveUp" data-ex="' + esc(en.exId) + '" aria-label="위로 이동">' + icon('up', 16) + '</button>';
+  h += '<button class="mini quietbtn iconbtn" type="button" data-act="moveDown" data-ex="' + esc(en.exId) + '" aria-label="아래로 이동">' + icon('down', 16) + '</button>';
   h += '<button class="mini quietbtn' + (en.super ? ' on' : '') + '" type="button" data-act="superToggle" data-ex="' + esc(en.exId) + '">' + (en.super ? '슈퍼세트 풀기' : '다음과 슈퍼세트') + '</button>';
+  h += '</div><div class="exfoot-row">';
   h += '<button class="mini quietbtn" type="button" data-act="exclToggle" data-ex="' + esc(en.exId) + '" title="앞으로 모든 루틴에서 제외해요">영구 제외</button>';
   h += '<button class="mini quietbtn" type="button" data-act="removeEx" data-ex="' + esc(en.exId) + '" title="오늘 운동에서만 빼요">오늘만 빼기</button>';
-  h += '</div></article>';
+  h += '</div></div></article>';
   return h;
 }
 function nowStatusText(s) {
@@ -1122,10 +1123,10 @@ function previewCardHTML(it) {
   h += '<button class="tipbtn' + (on ? ' on' : '') + '" type="button" data-act="tip" data-ex="' + esc(ex.id) + '" aria-expanded="' + (on ? 'true' : 'false') + '" aria-label="' + esc(ex.name) + ' 자세 팁"><span>?</span></button>';
   h += '</div>';
   h += '<div class="exmeta"><b>' + esc(ex.muscle) + (ex.also ? ' · ' + esc(ex.also) : '') + '</b> · ' + sets + '세트 × ' + r + (isTime ? '초' : '회') + (ex.equip === '덤벨' ? ' · <span class="ownnote">7.5kg×2 보유</span>' : '') + '</div>';
-  if (on) h += artTipHTML(ex, true);
+  if (on) h += artTipHTML(ex);
   var ptgt = overloadTarget(ex);
   if (ptgt) h += '<p class="overload">' + esc(ptgt.text) + '</p>';
-  h += '<div class="exfoot"><button class="mini quietbtn" type="button" data-act="exclToggle" data-ex="' + esc(ex.id) + '" title="앞으로 모든 루틴에서 제외해요">영구 제외</button></div>';
+  h += '<div class="exfoot"><div class="exfoot-row"><button class="mini quietbtn" type="button" data-act="exclToggle" data-ex="' + esc(ex.id) + '" title="앞으로 모든 루틴에서 제외해요">영구 제외</button></div></div>';
   h += '</article>';
   return h;
 }
@@ -1261,7 +1262,7 @@ function planSummaryHTML(plan) {
   h += '<div class="plan-title">추천 ' + plan.days + '일 루틴</div>';
   h += '<div class="planmeta">주 ' + plan.days + '일 · 1회 약 ' + maxMin + '분 · 권장 휴식 <b>' + plan.restSec + '초</b> · 강도 <b>' + esc(plan.level) + '</b></div>';
   h += '<div class="planmeta">키우기 <b>' + esc(bLabels) + '</b><br>빼기 <b>' + esc(cLabels) + '</b></div>';
-  if (state.excluded.length) h += '<div class="planmeta">🚫 제외한 운동 <b>' + state.excluded.length + '개</b> — 설계에서 빠졌어요</div>';
+  if (state.excluded.length) h += '<div class="planmeta">' + icon('ban', 13) + ' 제외한 운동 <b>' + state.excluded.length + '개</b> — 설계에서 빠졌어요</div>';
   h += '<button class="btn primary wide" type="button" data-act="selectPlan" data-day="' + next + '">' + (next + 1) + '일차를 오늘 운동으로 불러오기</button>';
   h += '</div>';
   plan.dayList.forEach(function (d, i) {
@@ -1305,7 +1306,7 @@ function renderGoal() {
     grp.items.forEach(function (it) {
       var on = g.build.indexOf(it.id) >= 0;
       if (on) n++;
-      chips += '<button class="chip sm' + (on ? ' on' : '') + '" type="button" data-act="goalBuild" data-v="' + it.id + '" aria-pressed="' + (on ? 'true' : 'false') + '">' + (on ? '✓ ' : '') + esc(it.label) + '</button>';
+      chips += '<button class="chip sm' + (on ? ' on' : '') + '" type="button" data-act="goalBuild" data-v="' + it.id + '" aria-pressed="' + (on ? 'true' : 'false') + '">' + (on ? icon('check', 13) : '') + esc(it.label) + '</button>';
     });
     gh += '<div class="goal-group"><div class="goal-glabel"><b>' + esc(grp.region) + '</b>' + (n ? '<span class="goal-gcount">' + n + '/' + grp.items.length + '</span>' : '') + '</div><div class="chiprow">' + chips + '</div></div>';
   });
@@ -1313,7 +1314,7 @@ function renderGoal() {
   var ch = '';
   CUT_AREAS.forEach(function (a) {
     var on = g.cut.indexOf(a.id) >= 0;
-    ch += '<button class="chip sm' + (on ? ' on' : '') + '" type="button" data-act="goalCut" data-v="' + a.id + '" aria-pressed="' + (on ? 'true' : 'false') + '">' + (on ? '✓ ' : '') + esc(a.label) + '</button>';
+    ch += '<button class="chip sm' + (on ? ' on' : '') + '" type="button" data-act="goalCut" data-v="' + a.id + '" aria-pressed="' + (on ? 'true' : 'false') + '">' + (on ? icon('check', 13) : '') + esc(a.label) + '</button>';
   });
   if (el('goalCutChips')) el('goalCutChips').innerHTML = ch;
   var dh = '';
@@ -1406,7 +1407,7 @@ function renderLibList() {
       h += '<div class="libpr">' + (pr ? '최고 기록 <b>' + esc(prTextFor(ex.id)) + '</b>' : '아직 기록 없음') + '</div>';
       if (state.histEx === ex.id) h += exHistoryHTML(ex.id);
       h += '<div class="libactions">';
-      h += '<button class="btn small ghost" type="button" data-act="exHist" data-ex="' + esc(ex.id) + '">' + (state.histEx === ex.id ? '히스토리 닫기' : '📈 히스토리') + '</button>';
+      h += '<button class="btn small ghost" type="button" data-act="exHist" data-ex="' + esc(ex.id) + '">' + (state.histEx === ex.id ? '히스토리 닫기' : icon('chart', 14) + '히스토리') + '</button>';
       h += '<button class="btn small primary" type="button" data-act="addToToday" data-ex="' + esc(ex.id) + '">+ 오늘 운동에 추가</button>';
       if (ex.custom) h += '<button class="btn small danger-ghost" type="button" data-act="askDeleteCustomEx" data-ex="' + esc(ex.id) + '">삭제</button>';
       h += '</div></div>';
@@ -1432,7 +1433,7 @@ function renderLibrary() {
   if (eob) {
     eob.classList.toggle('on', !!state.libExclOnly);
     eob.setAttribute('aria-pressed', state.libExclOnly ? 'true' : 'false');
-    eob.textContent = state.libExclOnly ? '✓ 제외됨만' : '제외됨만';
+    eob.innerHTML = state.libExclOnly ? icon('check', 13) + '제외됨만' : '제외됨만';
   }
   el('custForm').hidden = !state.custForm;
   renderLibList();
@@ -1477,7 +1478,7 @@ function renderHistory() {
   prs.forEach(function (p) {
     var ex = exById(p.exId);
     var nm = ex ? ex.name : (p.name || p.exId);
-    ph += '<button class="prrow prbtn" type="button" data-act="exHistGoto" data-ex="' + esc(p.exId) + '"><span class="prname">' + esc(nm) + ' 📈</span><span class="prrec">' + esc(prRecordText(p)) + '</span></button>';
+    ph += '<button class="prrow prbtn" type="button" data-act="exHistGoto" data-ex="' + esc(p.exId) + '"><span class="prname">' + esc(nm) + ' ' + icon('chart', 13) + '</span><span class="prrec">' + esc(prRecordText(p)) + '</span></button>';
   });
   el('prList').innerHTML = ph || '<p class="empty">최고 기록은 운동을 완료하면 자동으로 쌓여요.</p>';
 
@@ -3199,30 +3200,30 @@ function fbSyncRender() {
     if (bytes >= SYNC.SIZE_WARN) {
       el('syncSizeWarn').hidden = false;
       if (chunkN > SYNC.CHUNK_MAX) {
-        el('syncSizeWarn').textContent = '⚠ 동기화 데이터가 약 ' + fbSyncFmtBytes(bytes) + '로 너무 커요. 약 400KB씩 청크 ' + chunkN + '개가 되어 안전 상한 ' + SYNC.CHUNK_MAX + '개(약 ' + fbSyncFmtBytes(SYNC.CHUNK_BYTES * SYNC.CHUNK_MAX) + ')를 넘으면 클라우드에 올리지 않아요. 오래된 기록을 정리해 주세요.';
+        el('syncSizeWarn').innerHTML = icon('alert', 14) + '<span>동기화 데이터가 약 ' + fbSyncFmtBytes(bytes) + '로 너무 커요. 약 400KB씩 청크 ' + chunkN + '개가 되어 안전 상한 ' + SYNC.CHUNK_MAX + '개(약 ' + fbSyncFmtBytes(SYNC.CHUNK_BYTES * SYNC.CHUNK_MAX) + ')를 넘으면 클라우드에 올리지 않아요. 오래된 기록을 정리해 주세요.</span>';
       } else {
-        el('syncSizeWarn').textContent = 'ℹ 동기화 데이터가 약 ' + fbSyncFmtBytes(bytes) + '로 커서 Firestore 1MB 한도를 넘지 않게 약 400KB씩 ' + chunkN + '개 청크로 나눠 저장해요 (최대 ' + SYNC.CHUNK_MAX + '청크 ≈ ' + fbSyncFmtBytes(SYNC.CHUNK_BYTES * SYNC.CHUNK_MAX) + ').';
+        el('syncSizeWarn').innerHTML = icon('info', 14) + '<span>동기화 데이터가 약 ' + fbSyncFmtBytes(bytes) + '로 커서 Firestore 1MB 한도를 넘지 않게 약 400KB씩 ' + chunkN + '개 청크로 나눠 저장해요 (최대 ' + SYNC.CHUNK_MAX + '청크 ≈ ' + fbSyncFmtBytes(SYNC.CHUNK_BYTES * SYNC.CHUNK_MAX) + ').</span>';
       }
-    } else { el('syncSizeWarn').hidden = true; el('syncSizeWarn').textContent = ''; }
+    } else { el('syncSizeWarn').hidden = true; el('syncSizeWarn').innerHTML = ''; }
   }
 
   /* 사이드바 하단 컴팩트 상태 행 (PC) */
   if (el('sbSyncLabel') && el('sbSyncSub') && el('sbSyncDot')) {
     var ml, ms, dc;
     if (S.uid) {
-      ml = S.email || '☁ 로그인됨';
-      if (S.phase === 'live') { ms = '☁ 실시간 동기화 중'; dc = 'on'; }
-      else if (S.phase === 'synced') { ms = '☁ 방금 동기화됨' + (when ? ' · ' + fbSyncHhmm(S.lastSyncAt) : ''); dc = 'on'; }
-      else if (S.phase === 'conflict') { ms = '☁ 확인 필요'; dc = 'warn'; }
-      else if (S.phase === 'error') { ms = '☁ 동기화 오류'; dc = 'err'; }
-      else { ms = '☁ 연결 중…'; dc = ''; }
+      ml = S.email || '로그인됨';
+      if (S.phase === 'live') { ms = '실시간 동기화 중'; dc = 'on'; }
+      else if (S.phase === 'synced') { ms = '방금 동기화됨' + (when ? ' · ' + fbSyncHhmm(S.lastSyncAt) : ''); dc = 'on'; }
+      else if (S.phase === 'conflict') { ms = '확인 필요'; dc = 'warn'; }
+      else if (S.phase === 'error') { ms = '동기화 오류'; dc = 'err'; }
+      else { ms = '연결 중…'; dc = ''; }
     } else {
-      ml = '☁ 동기화';
+      ml = '동기화';
       if (S.phase === 'error') { ms = '오류 · 눌러서 확인'; dc = 'err'; }
       else if (S.phase === 'unlinked') { ms = 'Firebase 설정 필요'; dc = ''; }
       else { ms = 'Google 로그인으로 폰·PC 동기화'; dc = ''; }
     }
-    el('sbSyncLabel').textContent = ml;
+    el('sbSyncLabel').innerHTML = icon('cloud', 14) + '<span>' + esc(ml) + '</span>';
     el('sbSyncSub').textContent = ms;
     el('sbSyncDot').className = 'sb-sync-dot' + (dc ? ' ' + dc : '');
   }
@@ -3353,7 +3354,7 @@ function chkListHTML(title, items, kind, editable) {
   var done = items.filter(function (it) { return it.done; }).length;
   var h = '<div class="panel chkpanel"><div class="subhead"><span>' + title + '</span><span class="quiet">' + done + '/' + items.length + '</span></div><div class="chklist">';
   items.forEach(function (it, i) {
-    h += '<button class="chkitem' + (it.done ? ' on' : '') + '" type="button" ' + (editable ? 'data-act="chkToggle" data-kind="' + kind + '" data-i="' + i + '"' : 'disabled') + ' aria-pressed="' + (it.done ? 'true' : 'false') + '"><span class="chkbox">' + (it.done ? '✓' : '') + '</span><span>' + esc(it.name) + '</span></button>';
+    h += '<button class="chkitem' + (it.done ? ' on' : '') + '" type="button" ' + (editable ? 'data-act="chkToggle" data-kind="' + kind + '" data-i="' + i + '"' : 'disabled') + ' aria-pressed="' + (it.done ? 'true' : 'false') + '"><span class="chkbox">' + (it.done ? icon('check', 13) : '') + '</span><span>' + esc(it.name) + '</span></button>';
   });
   return h + '</div></div>';
 }
@@ -3554,7 +3555,7 @@ function renderTodayBanner() {
   var h = '';
   /* 디로드·피로 경고 */
   fatigueWarnings().forEach(function (w) {
-    h += '<div class="banner warn">⚠️ ' + esc(w) + '</div>';
+    h += '<div class="banner warn">' + icon('alert', 15) + ' ' + esc(w) + '</div>';
   });
   if (!state.session) {
     var today = new Date().getDay();
@@ -3745,9 +3746,9 @@ function renderCalendar(logs) {
   var firstDow = (new Date(y, mo, 1).getDay() + 6) % 7; /* 월요일 시작 */
   var daysInMonth = new Date(y, mo + 1, 0).getDate();
   var todayK = dateKey(now);
-  var h = '<div class="calnav"><button class="mini" type="button" data-act="calPrev">‹ 이전 달</button>'
+  var h = '<div class="calnav"><button class="mini" type="button" data-act="calPrev">' + icon('chevL', 14) + '이전 달</button>'
     + '<button class="mini" type="button" data-act="calToday">이번 달</button>'
-    + '<button class="mini" type="button" data-act="calNext">다음 달 ›</button></div>';
+    + '<button class="mini" type="button" data-act="calNext">다음 달' + icon('chevR', 14) + '</button></div>';
   h += '<div class="calgrid calhead">' + ['월', '화', '수', '목', '금', '토', '일'].map(function (d) { return '<span>' + d + '</span>'; }).join('') + '</div>';
   h += '<div class="calgrid">';
   for (var i = 0; i < firstDow; i++) h += '<span class="calday empty"></span>';
