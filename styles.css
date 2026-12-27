@@ -876,6 +876,8 @@
   .calday.lvl3 i { background: var(--on-purple); }
   .calday.today { border-color: var(--purple); }
   .calday.sel { outline: 2px solid var(--purple); outline-offset: 1px; }
+  #calBody .hint { margin-top: 10px; }
+  #calDayInfo:not(:empty) { margin-top: 10px; }
   .bodyform { display: flex; gap: 8px; flex-wrap: wrap; align-items: flex-end; margin-top: 8px; }
   .bodyform .cfield { flex: 1 1 110px; min-width: 0; }
   .bodyform input { width: 100%; min-height: 44px; font-size: 16px; }
