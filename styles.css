@@ -833,12 +833,22 @@
   .coachpanel { gap: 10px; }
   .coach-key-actions { display: flex; gap: 8px; flex-wrap: wrap; }
   .coach-key-actions .btn { flex: 1 1 100px; }
-  #viewCoach { height: calc(100dvh - 140px); min-height: 420px; }
+  /* 코치 탭: Muse 앱처럼 화면 고정, 대화 영역만 스크롤, 입력창 하단 고정 */
+  body.coach-open { overflow: hidden; height: 100dvh; }
+  body.coach-open .wrap { height: 100dvh; min-height: 0; padding-bottom: 0; }
+  body.coach-open #main {
+    flex: 1 1 auto; min-height: 0;
+    padding-bottom: calc(12px + env(safe-area-inset-bottom));
+  }
+  #viewCoach { flex: 1 1 auto; min-height: 0; }
   .coachchat { gap: 10px; flex: 1 1 auto; min-height: 0; }
-  @media (min-width: 900px) { #viewCoach { height: calc(100vh - 72px); } }
+  @media (min-width: 900px) {
+    body.coach-open #main { height: 100dvh; padding-bottom: 24px; }
+  }
   .coach-msgs {
     display: flex; flex-direction: column; gap: 10px;
     flex: 1 1 auto; min-height: 0; overflow-y: auto; min-width: 0; padding-right: 2px;
+    overscroll-behavior: contain; -webkit-overflow-scrolling: touch;
   }
   .coach-msg { display: flex; flex-direction: column; gap: 3px; max-width: 92%; min-width: 0; }
   .coach-msg.user { align-self: flex-end; align-items: flex-end; }
@@ -851,7 +861,7 @@
     white-space: pre-wrap; overflow-wrap: anywhere; min-width: 0;
   }
   .coach-msg.user .coach-text { background: var(--purple-soft); border-color: var(--purple-line); }
-  .coach-input-row { display: flex; gap: 8px; align-items: stretch; }
+  .coach-input-row { display: flex; gap: 8px; align-items: stretch; flex: 0 0 auto; }
   .coach-input {
     flex: 1 1 auto; height: 56px; min-height: 56px; padding: 10px 12px;
     resize: none; line-height: 1.5; overflow-y: auto;

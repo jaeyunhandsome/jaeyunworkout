@@ -303,6 +303,7 @@ function cap(s) { return s.charAt(0).toUpperCase() + s.slice(1); }
 function setTab(t) {
   if (TABS.indexOf(t) < 0) return;
   state.tab = t;
+  document.body.classList.toggle('coach-open', t === 'coach');
   TABS.forEach(function (x) {
     var v = el('view' + cap(x));
     var b = el('tab' + cap(x));
