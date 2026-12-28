@@ -833,10 +833,12 @@
   .coachpanel { gap: 10px; }
   .coach-key-actions { display: flex; gap: 8px; flex-wrap: wrap; }
   .coach-key-actions .btn { flex: 1 1 100px; }
-  .coachchat { gap: 10px; }
+  #viewCoach { height: calc(100dvh - 140px); min-height: 420px; }
+  .coachchat { gap: 10px; flex: 1 1 auto; min-height: 0; }
+  @media (min-width: 900px) { #viewCoach { height: calc(100vh - 72px); } }
   .coach-msgs {
     display: flex; flex-direction: column; gap: 10px;
-    max-height: 52vh; overflow-y: auto; min-width: 0; padding-right: 2px;
+    flex: 1 1 auto; min-height: 0; overflow-y: auto; min-width: 0; padding-right: 2px;
   }
   .coach-msg { display: flex; flex-direction: column; gap: 3px; max-width: 92%; min-width: 0; }
   .coach-msg.user { align-self: flex-end; align-items: flex-end; }

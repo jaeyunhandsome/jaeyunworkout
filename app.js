@@ -1699,7 +1699,7 @@ function renderCoach() {
   var box = el('coachMsgs');
   if (box) {
     if (!state.coach.msgs.length && !state.coach.busy) {
-      box.innerHTML = '<p class="empty">아직 대화가 없어요. 아래 빠른 질문을 누르거나 직접 물어보세요.<br>예: “오늘 뭐 할까?”, “기록 분석해줘”</p>';
+      box.innerHTML = '<p class="empty">아직 대화가 없어요. 아래 입력창에 직접 물어보세요.<br>예: “오늘 뭐 할까?”, “기록 분석해줘”</p>';
     } else {
       var h = '';
       state.coach.msgs.forEach(function (m) {
@@ -2015,7 +2015,6 @@ function onDocClick(e) {
     case 'coach-delete-key': coachDeleteKey(); break;
     case 'coach-clear': coachClearMsgs(); break;
     case 'coach-send': coachSend(); break;
-    case 'coach-quick': coachSend(actEl.getAttribute('data-q')); break;
     case 'rpeSet': rpeSet(exId, parseInt(actEl.getAttribute('data-v'), 10)); break;
     case 'failToggle': failToggle(exId); break;
     case 'moveUp': moveEx(exId, -1); break;
