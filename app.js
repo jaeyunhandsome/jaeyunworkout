@@ -1672,6 +1672,8 @@ function loadCoachState() {
   state.coach.inputDraft = '';
   state.coach.busy = false;
   state.coach.error = '';
+  state.coach.streamText = '';
+  state.coach.canRetry = false;
   state.coach.msgs = [];
   try {
     var arr = JSON.parse(rawGet('jw_coach_msgs') || '[]');
@@ -1706,7 +1708,10 @@ function renderCoach() {
       state.coach.msgs.forEach(function (m) {
         h += '<div class="coach-msg ' + m.role + '"><span class="coach-who">' + (m.role === 'user' ? '나' : '🤖 코치') + '</span><div class="coach-text">' + esc(m.text) + '</div></div>';
       });
-      if (state.coach.busy) h += '<div class="coach-msg assistant"><span class="coach-who">🤖 코치</span><div class="coach-text quiet">기록을 보고 생각 중…</div></div>';
+      if (state.coach.busy) {
+        h += '<div class="coach-msg assistant"><span class="coach-who">🤖 코치</span><div class="coach-text' + (state.coach.streamText ? '' : ' quiet') + '">'
+          + (state.coach.streamText ? esc(state.coach.streamText) : '기록을 보고 생각 중…') + '</div></div>';
+      }
       box.innerHTML = h;
       box.scrollTop = box.scrollHeight;
     }
@@ -1714,7 +1719,10 @@ function renderCoach() {
   var err = el('coachError');
   if (err) {
     err.hidden = !state.coach.error;
-    err.textContent = state.coach.error || '';
+    err.innerHTML = state.coach.error
+      ? esc(state.coach.error) + (state.coach.canRetry && !state.coach.busy
+          ? ' <button class="btn small ghost coach-retry" type="button" data-act="coach-retry">다시 시도</button>' : '')
+      : '';
   }
   var send = el('coachSendBtn');
   if (send) send.disabled = !!state.coach.busy;
@@ -1816,11 +1824,26 @@ function coachErrText(status, providerLabel, serverMsg) {
   else base = providerLabel + ' 요청이 실패했어요 (HTTP ' + status + ').';
   return serverMsg ? base + ' (' + String(serverMsg).slice(0, 200) + ')' : base;
 }
-function coachFetch(provider, key, model, system, msgs) {
+function coachDeltaText(provider, data) {
+  if (!data) return '';
+  if (provider === 'gemini') {
+    var cand = data.candidates && data.candidates[0];
+    var parts = cand && cand.content && cand.content.parts;
+    if (Array.isArray(parts)) return parts.map(function (pt) { return pt.text || ''; }).join('');
+    return '';
+  }
+  var ch = data.choices && data.choices[0];
+  var d = ch && (ch.delta || ch.message);
+  if (!d) return '';
+  if (typeof d.content === 'string') return d.content;
+  if (Array.isArray(d.content)) return d.content.map(function (pt) { return (pt && pt.text) || ''; }).join('');
+  return '';
+}
+function coachFetch(provider, key, model, system, msgs, onDelta) {
   var label = COACH_PROVIDERS[provider].label;
   var url, opts;
   if (provider === 'gemini') {
-    url = 'https://generativelanguage.googleapis.com/v1beta/models/' + encodeURIComponent(model) + ':generateContent';
+    url = 'https://generativelanguage.googleapis.com/v1beta/models/' + encodeURIComponent(model) + ':streamGenerateContent?alt=sse';
     opts = {
       method: 'POST',
       headers: { 'Content-Type': 'application/json', 'x-goog-api-key': key },
@@ -1845,58 +1868,118 @@ function coachFetch(provider, key, model, system, msgs) {
       headers: headers,
       body: JSON.stringify({
         model: model,
+        stream: true,
         messages: [{ role: 'system', content: system }].concat(msgs.map(function (m) {
           return { role: m.role, content: m.text };
         }))
       })
     };
   }
+  /* 고정 60초가 아니라 "아무 조각도 안 오는 시간" 기준 120초.
+   * 스트리밍으로 조각이 계속 오면 긴 답도 끊기지 않는다. */
   var ctrl = null, timer = null;
+  function armTimer() {
+    if (!ctrl) return;
+    if (timer) clearTimeout(timer);
+    timer = setTimeout(function () { try { ctrl.abort(); } catch (e) {} }, 120000);
+  }
   try {
     if (typeof AbortController !== 'undefined') {
       ctrl = new AbortController();
       opts.signal = ctrl.signal;
-      timer = setTimeout(function () { try { ctrl.abort(); } catch (e) {} }, 60000);
+      armTimer();
     }
   } catch (e) {}
+  var out = '';
+  function handleLine(line) {
+    line = String(line || '').trim();
+    if (line.indexOf('data:') !== 0) return;
+    var payload = line.slice(5).trim();
+    if (!payload || payload === '[DONE]') return;
+    var data = null;
+    try { data = JSON.parse(payload); } catch (e) { return; }
+    if (data && data.error) {
+      var em = data.error.message || data.error;
+      var err = new Error(coachErrText(data.error.code || 500, label, typeof em === 'string' ? em : ''));
+      err.coachKnown = true;
+      throw err;
+    }
+    if (provider === 'gemini' && data && data.promptFeedback && data.promptFeedback.blockReason && !out) {
+      var berr = new Error('안전 필터에 걸려 답을 받지 못했어요. 질문을 바꿔 보세요.');
+      berr.coachKnown = true;
+      throw berr;
+    }
+    var piece = coachDeltaText(provider, data);
+    if (piece) {
+      out += piece;
+      if (onDelta) onDelta(out);
+    }
+  }
   return fetch(url, opts).then(function (res) {
-    return res.text().then(function (text) {
-      var data = null;
-      try { data = JSON.parse(text); } catch (e) {}
-      if (!res.ok) {
+    if (!res.ok) {
+      return res.text().then(function (text) {
+        var data = null;
+        try { data = JSON.parse(text); } catch (e) {}
         var serverMsg = data && data.error && (data.error.message || data.error);
-        throw new Error(coachErrText(res.status, label, typeof serverMsg === 'string' ? serverMsg : ''));
-      }
-      var out = '';
-      if (provider === 'gemini') {
-        var cand = data && data.candidates && data.candidates[0];
-        var parts = cand && cand.content && cand.content.parts;
-        if (Array.isArray(parts)) out = parts.map(function (pt) { return pt.text || ''; }).join('');
-        if (!out && data && data.promptFeedback && data.promptFeedback.blockReason) {
-          throw new Error('안전 필터에 걸려 답을 받지 못했어요. 질문을 바꿔 보세요.');
+        var err = new Error(coachErrText(res.status, label, typeof serverMsg === 'string' ? serverMsg : ''));
+        err.coachKnown = true;
+        throw err;
+      });
+    }
+    if (!res.body || typeof res.body.getReader !== 'function') {
+      /* 스트리밍을 못 읽는 환경: 전체를 받아 SSE/JSON 어느 쪽이든 파싱 */
+      return res.text().then(function (text) {
+        armTimer();
+        if (/^\s*data:/m.test(text)) {
+          text.split(/\r?\n/).forEach(handleLine);
+        } else {
+          var data = null;
+          try { data = JSON.parse(text); } catch (e) {}
+          out = coachDeltaText(provider, data) || out;
+          if (out && onDelta) onDelta(out);
         }
-      } else {
-        var msg = data && data.choices && data.choices[0] && data.choices[0].message;
-        if (msg) {
-          if (typeof msg.content === 'string') out = msg.content;
-          else if (Array.isArray(msg.content)) out = msg.content.map(function (pt) { return (pt && pt.text) || ''; }).join('');
+      });
+    }
+    var reader = res.body.getReader();
+    var decoder = new TextDecoder();
+    var buf = '';
+    function pump() {
+      return reader.read().then(function (r) {
+        if (r.done) {
+          buf += decoder.decode();
+          if (buf) buf.split(/\r?\n/).forEach(handleLine);
+          return;
         }
-      }
-      out = String(out || '').trim();
-      if (!out) throw new Error(label + '에서 빈 답이 왔어요. 모델 이름을 확인하거나 다시 시도해 주세요.');
-      return out;
-    });
-  }).then(function (out) {
+        armTimer();
+        buf += decoder.decode(r.value, { stream: true });
+        var lines = buf.split(/\r?\n/);
+        buf = lines.pop();
+        lines.forEach(handleLine);
+        return pump();
+      });
+    }
+    return pump();
+  }).then(function () {
     if (timer) clearTimeout(timer);
-    return out;
+    var trimmed = String(out || '').trim();
+    if (!trimmed) {
+      var err = new Error(label + '에서 빈 답이 왔어요. 모델 이름을 확인하거나 다시 시도해 주세요.');
+      err.coachKnown = true;
+      throw err;
+    }
+    return trimmed;
   }, function (err) {
     if (timer) clearTimeout(timer);
-    if (err && err.name === 'AbortError') throw new Error('응답이 너무 오래 걸려 중단했어요. 다시 시도해 주세요.');
-    if (err && /^(OpenRouter|Gemini|OpenAI|모델|요청|안전)/.test(String(err.message || ''))) throw err;
+    if (err && err.name === 'AbortError') {
+      var aerr = new Error('응답이 너무 오래 걸려 중단했어요.');
+      aerr.coachKnown = true;
+      throw aerr;
+    }
+    if (err && err.coachKnown) throw err;
     throw new Error('네트워크 오류로 ' + label + '에 연결하지 못했어요. 인터넷 연결을 확인해 주세요.');
   });
 }
-function coachSend(textOverride) {
+function coachSend(textOverride, isRetry) {
   if (state.coach.busy) return;
   var text = String(textOverride != null ? textOverride : (state.coach.inputDraft || '')).trim();
   if (!text) { state.coach.error = '질문을 입력해 주세요.'; renderCoach(); return; }
@@ -1911,26 +1994,55 @@ function coachSend(textOverride) {
   var model = String(state.coach.modelDraft || '').trim() || coachModelOf(p);
   rawSet('jw_coach_model_' + p, model);
   state.coach.error = '';
-  state.coach.inputDraft = '';
-  var input = el('coachInput');
-  if (input) input.value = '';
-  state.coach.msgs.push({ role: 'user', text: text });
-  state.coach.msgs = state.coach.msgs.slice(-40);
+  state.coach.canRetry = false;
+  state.coach.streamText = '';
+  if (isRetry) {
+    /* 중단된 부분 응답은 지우고 같은 질문으로 다시 받는다 */
+    var last = state.coach.msgs[state.coach.msgs.length - 1];
+    if (last && last.role === 'assistant' && last.partial) state.coach.msgs.pop();
+  } else {
+    state.coach.inputDraft = '';
+    var input = el('coachInput');
+    if (input) input.value = '';
+    state.coach.msgs.push({ role: 'user', text: text });
+    state.coach.msgs = state.coach.msgs.slice(-40);
+  }
   saveCoachMsgs();
   state.coach.busy = true;
   renderCoach();
   var history = state.coach.msgs.slice(-12);
-  coachFetch(p, key, model, coachSystemPrompt(), history).then(function (out) {
+  var lastRender = 0;
+  coachFetch(p, key, model, coachSystemPrompt(), history, function (partial) {
+    state.coach.streamText = partial;
+    var now = Date.now();
+    if (now - lastRender > 80) { lastRender = now; renderCoach(); }
+  }).then(function (out) {
     state.coach.busy = false;
+    state.coach.streamText = '';
     state.coach.msgs.push({ role: 'assistant', text: out });
     state.coach.msgs = state.coach.msgs.slice(-40);
     saveCoachMsgs();
     renderCoach();
   }, function (err) {
     state.coach.busy = false;
-    state.coach.error = String((err && err.message) || '코치 응답을 받지 못했어요.');
+    var partial = String(state.coach.streamText || '').trim();
+    state.coach.streamText = '';
+    if (partial) {
+      state.coach.msgs.push({ role: 'assistant', text: partial, partial: true });
+      state.coach.msgs = state.coach.msgs.slice(-40);
+      saveCoachMsgs();
+    }
+    state.coach.canRetry = true;
+    state.coach.error = String((err && err.message) || '코치 응답을 받지 못했어요.')
+      + (partial ? ' 받은 부분은 위에 남겨 뒀어요.' : '');
     renderCoach();
   });
+}
+function coachRetry() {
+  if (state.coach.busy) return;
+  for (var i = state.coach.msgs.length - 1; i >= 0; i--) {
+    if (state.coach.msgs[i].role === 'user') { coachSend(state.coach.msgs[i].text, true); return; }
+  }
 }
 
 /* ---------- 이벤트 ---------- */
@@ -2016,6 +2128,7 @@ function onDocClick(e) {
     case 'coach-delete-key': coachDeleteKey(); break;
     case 'coach-clear': coachClearMsgs(); break;
     case 'coach-send': coachSend(); break;
+    case 'coach-retry': coachRetry(); break;
     case 'rpeSet': rpeSet(exId, parseInt(actEl.getAttribute('data-v'), 10)); break;
     case 'failToggle': failToggle(exId); break;
     case 'moveUp': moveEx(exId, -1); break;
