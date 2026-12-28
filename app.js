@@ -28,6 +28,8 @@ var state = {
   custForm: false,
   body: [],
   schedule: {},
+  stretchEnabled: true,
+  equipment: defaultEquipment(),
   calOffset: 0,
   calDay: null,
   logEdit: null,
@@ -112,11 +114,23 @@ function prTextFor(exId) {
   if (ex && ex.type === 'time' && !p.type) return p.r + '초';
   return prRecordText(p);
 }
+function isWeightedEquip(equip) { return equip === '덤벨' || equip === '바벨' || equip === '케틀벨'; }
 function defaultWeight(ex) {
-  if (!ex || ex.equip !== '덤벨') return 0;
+  if (!ex || !isWeightedEquip(ex.equip)) return 0;
   var p = getPR(ex.id);
   if (p && p.w > 0) return p.w;
-  return DUMBBELL_KG;
+  return equipmentKg(ex.equip, state.equipment);
+}
+function noEquipTagHTML(equip) {
+  if (!equip || equip === '맨몸' || equipmentOwned(equip, state.equipment)) return '';
+  return '<span class="tag noequip-tag">기구 없음</span>';
+}
+function ownNoteHTML(equip) {
+  if (!equip || equip === '맨몸') return '';
+  if (!equipmentOwned(equip, state.equipment)) return ' · <span class="ownnote noequip-note">기구 없음 — 설정에서 보유로 켜면 도감·자동 설계에 나와요</span>';
+  var d = equipDefByEquip(equip);
+  if (d && d.kg) return ' · <span class="ownnote">' + esc(equipmentItemText(d, state.equipment[d.key])) + ' 보유</span>';
+  return '';
 }
 function saveActive() {
   if (!state.session) return;
@@ -529,7 +543,7 @@ function finishWorkout() {
   var log = { ts: ts, routineId: s.routineId, routine: s.routineName, dur: dur, sets: doneCount, vol: vol, ex: completed };
   if (s.memo && String(s.memo).trim()) log.memo = String(s.memo).trim().slice(0, 500);
   if (Array.isArray(s.pain) && s.pain.length) log.pain = s.pain.slice();
-  if (Array.isArray(s.warmup) && s.warmup.length && s.warmup.every(function (it) { return it.done; })) log.warmup = true;
+  if (state.stretchEnabled !== false && Array.isArray(s.warmup) && s.warmup.length && s.warmup.every(function (it) { return it.done; })) log.warmup = true;
   releaseWakeLock();
   lsSet('hf_log_' + ts, JSON.stringify(log));
   lsRemove('hf_active');
@@ -659,7 +673,8 @@ function renderBuilder() {
   var ph = '';
   allExercises().forEach(function (ex) {
     var on = !!sel[ex.id];
-    ph += '<button class="chip pickchip' + (on ? ' on' : '') + '" type="button" data-act="pickEx" data-ex="' + esc(ex.id) + '" aria-pressed="' + on + '"><span class="pickwrap"><span>' + (on ? icon('check', 13) : '') + esc(ex.name) + '</span></span></button>';
+    if (!on && !exerciseAvailable(ex)) return;
+    ph += '<button class="chip pickchip' + (on ? ' on' : '') + '" type="button" data-act="pickEx" data-ex="' + esc(ex.id) + '" aria-pressed="' + on + '"><span class="pickwrap"><span>' + (on ? icon('check', 13) : '') + esc(ex.name) + (exerciseAvailable(ex) ? '' : ' <span class="q">· 기구 없음</span>') + '</span></span></button>';
   });
   el('rPick').innerHTML = ph;
   var ih = '';
@@ -729,6 +744,7 @@ function deleteRoutine(id) {
 
 /* ---------- 도감 ---------- */
 function libMatch(ex) {
+  if (!exerciseAvailable(ex)) return false;
   if (state.libExclOnly && !isExcluded(ex.id)) return false;
   if (state.libMuscle !== '전체' && ex.muscle !== state.libMuscle) return false;
   if (state.libEquip !== '전체' && ex.equip !== state.libEquip) return false;
@@ -823,7 +839,7 @@ function summarizeSets(en) {
     if (same) return sets[0].r + '초 × ' + sets.length + '세트';
     return sets.map(function (s) { return s.r + '초'; }).join(' · ');
   }
-  if (en.equip === '덤벨' && sets[0].w > 0) {
+  if (isWeightedEquip(en.equip) && sets[0].w > 0) {
     if (same) return fmtNum(sets[0].w) + 'kg × ' + sets[0].r + '회 × ' + sets.length + '세트';
     return sets.map(function (s) { return fmtNum(s.w) + 'kg×' + s.r; }).join(' · ');
   }
@@ -889,6 +905,7 @@ function toast(msg) {
 function isExcluded(id) { return state.excluded.indexOf(id) >= 0; }
 function saveExcluded() { lsSet('hf_excluded', JSON.stringify(state.excluded)); }
 function exclMatch(ex) {
+  if (!exerciseAvailable(ex)) return false;
   if (state.exclMuscle !== '전체' && ex.muscle !== state.exclMuscle) return false;
   var q = String(state.exclQ || '').trim().toLowerCase();
   if (!q) return true;
@@ -1037,7 +1054,7 @@ function renderExcluded() {
 function setRowHTML(en, st, i, isTime) {
   var h = '<li class="setrow' + (st.done ? ' done' : '') + '">';
   h += '<span class="setno">' + (i + 1) + '</span>';
-  if (en.equip === '덤벨') {
+  if (isWeightedEquip(en.equip)) {
     h += '<label class="fld"><input class="num" type="number" inputmode="decimal" step="0.5" min="0" max="500" data-field="w" data-ex="' + esc(en.exId) + '" data-i="' + i + '" value="' + fmtNum(st.w) + '" aria-label="' + esc(en.name) + ' ' + (i + 1) + '세트 무게 kg"><span class="unit">kg</span></label>';
   } else {
     h += '<span class="fld bw" aria-hidden="true">—</span>';
@@ -1058,13 +1075,14 @@ function exerciseCardHTML(en) {
   h += '<h3 class="exname">' + esc(en.name) + '</h3>';
   if (en.super) h += '<span class="tag super-tag">슈퍼세트</span>';
   h += equipTag(en.equip);
+  h += noEquipTagHTML(en.equip);
   h += '</div>';
   if (ex) {
     var on = !!state.tipOpen[en.exId];
     h += '<button class="tipbtn' + (on ? ' on' : '') + '" type="button" data-act="tip" data-ex="' + esc(en.exId) + '" aria-expanded="' + (on ? 'true' : 'false') + '" aria-label="' + esc(en.name) + ' 자세 팁"><span>?</span></button>';
   }
   h += '</div>';
-  h += '<div class="exmeta"><b>' + esc(en.muscle) + (ex && ex.also ? ' · ' + esc(ex.also) : '') + '</b> · ' + done + '/' + en.sets.length + '세트' + (en.equip === '덤벨' ? ' · <span class="ownnote">7.5kg×2 보유</span>' : '') + '</div>';
+  h += '<div class="exmeta"><b>' + esc(en.muscle) + (ex && ex.also ? ' · ' + esc(ex.also) : '') + '</b> · ' + done + '/' + en.sets.length + '세트' + ownNoteHTML(en.equip) + '</div>';
   if (ex && state.tipOpen[en.exId]) h += artTipHTML(ex);
   var tgt = ex ? overloadTarget(ex) : null;
   if (tgt) h += '<p class="overload">' + esc(tgt.text) + '</p>';
@@ -1119,10 +1137,11 @@ function previewCardHTML(it) {
   h += '<i class="mdot" style="background:' + muscleColor(ex.muscle) + '" aria-hidden="true"></i>';
   h += '<h3 class="exname">' + esc(ex.name) + '</h3>';
   h += equipTag(ex.equip);
+  h += noEquipTagHTML(ex.equip);
   h += '</div>';
   h += '<button class="tipbtn' + (on ? ' on' : '') + '" type="button" data-act="tip" data-ex="' + esc(ex.id) + '" aria-expanded="' + (on ? 'true' : 'false') + '" aria-label="' + esc(ex.name) + ' 자세 팁"><span>?</span></button>';
   h += '</div>';
-  h += '<div class="exmeta"><b>' + esc(ex.muscle) + (ex.also ? ' · ' + esc(ex.also) : '') + '</b> · ' + sets + '세트 × ' + r + (isTime ? '초' : '회') + (ex.equip === '덤벨' ? ' · <span class="ownnote">7.5kg×2 보유</span>' : '') + '</div>';
+  h += '<div class="exmeta"><b>' + esc(ex.muscle) + (ex.also ? ' · ' + esc(ex.also) : '') + '</b> · ' + sets + '세트 × ' + r + (isTime ? '초' : '회') + ownNoteHTML(ex.equip) + '</div>';
   if (on) h += artTipHTML(ex);
   var ptgt = overloadTarget(ex);
   if (ptgt) h += '<p class="overload">' + esc(ptgt.text) + '</p>';
@@ -1131,6 +1150,7 @@ function previewCardHTML(it) {
   return h;
 }
 function renderToday() {
+  renderEquipNotes();
   renderRecovery();
   renderTodayBanner();
   renderWarmupBox();
@@ -1180,7 +1200,7 @@ function renderToday() {
     picker.hidden = false;
     var have = {};
     s.exercises.forEach(function (en) { have[en.exId] = 1; });
-    var list = allExercises().filter(function (ex) { return !have[ex.id] && !isExcluded(ex.id); });
+    var list = allExercises().filter(function (ex) { return !have[ex.id] && !isExcluded(ex.id) && exerciseAvailable(ex); });
     var ph = '';
     list.forEach(function (ex) {
       ph += '<button class="chip pickchip" type="button" data-act="addEx" data-ex="' + esc(ex.id) + '"><span class="pickwrap"><span>' + esc(ex.name) + ' <span class="q">· ' + esc(ex.muscle) + '</span></span></span></button>';
@@ -1356,6 +1376,12 @@ function routineCardHTML(r, activeId) {
       mini += '<span class="excluded">제외 · ' + esc(ex.name) + ' ' + tail + '</span>';
       return;
     }
+    if (!exerciseAvailable(ex)) {
+      totalSets += sets;
+      if (mus.indexOf(ex.muscle) < 0) mus.push(ex.muscle);
+      mini += '<span class="noequip">기구 없음 · ' + esc(ex.name) + ' ' + tail + '</span>';
+      return;
+    }
     totalSets += sets;
     if (mus.indexOf(ex.muscle) < 0) mus.push(ex.muscle);
     mini += '<span>' + esc(ex.name) + ' ' + tail + '</span>';
@@ -1381,9 +1407,9 @@ function renderRoutines() {
   if (state.builder) renderBuilder();
 }
 function renderLibList() {
-  var all = allExercises();
+  var all = allExercises().filter(function (ex) { return exerciseAvailable(ex); });
   var list = all.filter(libMatch);
-  el('libCount').textContent = '전체 ' + all.length + '개 · 보기 ' + list.length + '개';
+  el('libCount').textContent = '보유 기구 운동 ' + all.length + '개 · 보기 ' + list.length + '개';
   var h = '';
   list.forEach(function (ex) {
     var open = state.libOpen === ex.id;
@@ -1424,7 +1450,9 @@ function renderLibrary() {
   });
   el('libMuscleChips').innerHTML = mh;
   var eh = '';
-  EQUIPS.forEach(function (q) {
+  var equipChips = ownedEquips(state.equipment);
+  if (equipChips.indexOf(state.libEquip) < 0) state.libEquip = '전체';
+  equipChips.forEach(function (q) {
     var on = state.libEquip === q;
     eh += '<button class="chip' + (on ? ' on' : '') + '" type="button" data-act="libEquip" data-v="' + esc(q) + '" aria-pressed="' + (on ? 'true' : 'false') + '">' + esc(q) + '</button>';
   });
@@ -1503,7 +1531,7 @@ function renderHistory() {
           hh += '<div class="logedit-ex"><b>' + esc(en.name) + '</b>';
           en.sets.forEach(function (st, si) {
             hh += '<span class="logedit-set">' + (si + 1) + '세트 '
-              + (en.equip === '덤벨' ? '<input class="num" type="number" inputmode="decimal" step="0.5" min="0" max="500" data-field="logW" data-ts="' + l.ts + '" data-ei="' + ei + '" data-si="' + si + '" value="' + fmtNum(st.w) + '" aria-label="무게 kg">kg × ' : '')
+              + (isWeightedEquip(en.equip) ? '<input class="num" type="number" inputmode="decimal" step="0.5" min="0" max="500" data-field="logW" data-ts="' + l.ts + '" data-ei="' + ei + '" data-si="' + si + '" value="' + fmtNum(st.w) + '" aria-label="무게 kg">kg × ' : '')
               + '<input class="num" type="number" inputmode="numeric" min="0" max="999" data-field="logR" data-ts="' + l.ts + '" data-ei="' + ei + '" data-si="' + si + '" value="' + st.r + '" aria-label="' + (en.type === 'time' ? '초' : '횟수') + '">' + (en.type === 'time' ? '초' : '회') + '</span>';
           });
           hh += '</div>';
@@ -1724,7 +1752,8 @@ function coachClearMsgs() {
 function coachContextText() {
   var logs = getLogs();
   var lines = [];
-  lines.push('[사용자 환경] 보유 장비: 덤벨 7.5kg×2, 치닝디핑, 악력기. 홈트 위주.');
+  lines.push('[사용자 환경] 보유 기구: ' + equipmentSummaryText(state.equipment) + '. 홈트 위주. 보유하지 않은 기구 운동은 추천하지 마세요.');
+  lines.push('[스트레칭] ' + (state.stretchEnabled === false ? '사용자가 스트레칭을 꺼 뒀어요. 워밍업·마무리 스트레칭을 권하지 마세요.' : '워밍업·마무리 스트레칭을 해요.'));
   var excl = state.excluded.map(function (id) { var ex = exById(id); return ex ? ex.name : id; });
   lines.push('[제외 운동] ' + (excl.length ? excl.join(', ') : '없음') + ' (이 운동들은 추천하지 마세요)');
   if (state.goal) {
@@ -1772,7 +1801,7 @@ function coachContextText() {
 }
 function coachSystemPrompt() {
   return '당신은 홈트레이닝 코치입니다. 한국어로 짧고 구체적으로 답하세요. '
-    + '사용자의 보유 장비(덤벨 7.5kg×2, 치닝디핑, 악력기) 안에서만 운동을 추천하고, 제외 운동은 추천하지 마세요. '
+    + '사용자의 보유 기구(' + equipmentSummaryText(state.equipment) + ') 안에서만 운동을 추천하고, 제외 운동은 추천하지 마세요. '
     + '부위별 회복 상태를 고려해 오늘 할 부위를 제안하고, 세트·횟수·휴식 시간을 구체적으로 제시하세요. '
     + '통증이 있으면 운동을 중단하고 전문가 상담을 권하세요. 의학적 진단은 하지 마세요.\n\n'
     + coachContextText();
@@ -1995,7 +2024,7 @@ function onDocClick(e) {
     case 'chkToggle': chkToggle(actEl.getAttribute('data-kind'), i); break;
     case 'painToggle': painToggle(actEl.getAttribute('data-v')); break;
     case 'exHist': state.histEx = state.histEx === exId ? null : exId; renderLibList(); break;
-    case 'exHistGoto': state.histEx = exId; state.libOpen = exId; state.libMuscle = '전체'; state.libEquip = '전체'; state.libQ = ''; setTab('library'); break;
+    case 'exHistGoto': if (!exerciseAvailable(exById(exId))) { toast('기구 없음 상태라 도감에서 숨겨져 있어요. 설정에서 보유로 켜 주세요'); break; } state.histEx = exId; state.libOpen = exId; state.libMuscle = '전체'; state.libEquip = '전체'; state.libQ = ''; setTab('library'); break;
     case 'bodyAdd': bodyAdd(); break;
     case 'bodyDelete': bodyDelete(actEl.getAttribute('data-v')); break;
     case 'calPrev': state.calOffset = (state.calOffset || 0) - 1; renderHistory(); break;
@@ -2006,6 +2035,8 @@ function onDocClick(e) {
     case 'logEdit': logEditToggle(actEl.getAttribute('data-id')); break;
     case 'logEditSave': logEditSave(parseInt(actEl.getAttribute('data-id'), 10)); break;
     case 'notify-toggle': notifyToggle(); break;
+    case 'stretch-toggle': setStretchEnabled(state.stretchEnabled === false); break;
+    case 'equip-toggle': toggleEquipmentOwned(actEl.getAttribute('data-equip')); break;
     case 'wakelock-toggle': wakeToggle(); break;
   }
 }
@@ -2039,6 +2070,8 @@ function onDocInput(e) {
   else if (f === 'coachInput') state.coach.inputDraft = String(v || '');
   else if (f === 'sessionMemo') { if (state.session) { state.session.memo = String(v || '').slice(0, 500); saveActive(); } }
   else if (f === 'schedDay') schedSet(parseInt(t.getAttribute('data-day'), 10), String(v || ''));
+  else if (f === 'equipKg') setEquipmentField(t.getAttribute('data-equip'), 'kg', v);
+  else if (f === 'equipCount') setEquipmentField(t.getAttribute('data-equip'), 'count', v);
 }
 function bindEvents() {
   document.addEventListener('click', onDocClick);
@@ -2127,6 +2160,14 @@ function loadSaved() {
     var sc = JSON.parse(localStorage.getItem('hf_schedule') || 'null');
     if (sc && typeof sc === 'object') state.schedule = sc;
   } catch (e) {}
+
+  state.stretchEnabled = localStorage.getItem('hf_stretch_enabled') !== '0';
+  state.equipment = defaultEquipment();
+  try {
+    var eqRaw = JSON.parse(localStorage.getItem('hf_equipment') || 'null');
+    if (eqRaw && typeof eqRaw === 'object') state.equipment = sanitizeEquipment(eqRaw);
+  } catch (e) {}
+  if (ownedEquips(state.equipment).indexOf(state.libEquip) < 0) state.libEquip = '전체';
 
   state.previewId = null;
   if (state.session) {
@@ -2227,7 +2268,9 @@ function jwSnapshot() {
     logs: getLogs(),
     prs: getPRs(),
     body: state.body || [],
-    schedule: state.schedule || {}
+    schedule: state.schedule || {},
+    stretchEnabled: state.stretchEnabled !== false,
+    equipment: sanitizeEquipment(state.equipment)
   };
 }
 function resetTransientUI() {
@@ -2260,6 +2303,8 @@ function writeLocalSnapshot(snap) {
   });
   localStorage.setItem('hf_body', JSON.stringify(snap.body || []));
   localStorage.setItem('hf_schedule', JSON.stringify(snap.schedule || {}));
+  localStorage.setItem('hf_stretch_enabled', snap.stretchEnabled === false ? '0' : '1');
+  localStorage.setItem('hf_equipment', JSON.stringify(sanitizeEquipment(snap.equipment)));
 }
 function applyLocalSnapshot(snap) {
   writeLocalSnapshot(snap);
@@ -2284,8 +2329,103 @@ function renderSettings() {
   if (nt) { var non = notifyEnabled(); nt.classList.toggle('on', non); nt.setAttribute('aria-checked', non ? 'true' : 'false'); }
   var wt = el('wakeToggle');
   if (wt) { var won = wakeEnabled(); wt.classList.toggle('on', won); wt.setAttribute('aria-checked', won ? 'true' : 'false'); }
+  var st = el('stretchToggle');
+  if (st) { var son = state.stretchEnabled !== false; st.classList.toggle('on', son); st.setAttribute('aria-checked', son ? 'true' : 'false'); }
+  renderEquipmentSettings();
+  renderEquipNotes();
   var m = el('backupMsg');
   if (m) m.textContent = state.backupMsg || '';
+}
+
+/* ---------- 운동 설정: 스트레칭 토글 · 보유 기구 (hf_ 키 = 동기화·백업 포함) ---------- */
+function setStretchEnabled(on) {
+  state.stretchEnabled = !!on;
+  lsSet('hf_stretch_enabled', state.stretchEnabled ? '1' : '0');
+  renderWarmupBox();
+  renderSettings();
+  toast(state.stretchEnabled ? '스트레칭을 켰어요' : '스트레칭을 껐어요 · 오늘 운동에서 숨겨요');
+}
+function saveEquipment() { lsSet('hf_equipment', JSON.stringify(sanitizeEquipment(state.equipment))); }
+function rebuildPlanForEquipment() {
+  if (!state.goal || !state.goal.plan) return false;
+  state.goal.plan = generatePlan(state.goal);
+  saveGoal();
+  return true;
+}
+function toggleEquipmentOwned(key) {
+  var d = equipDefByKey(key);
+  if (!d) return;
+  state.equipment = sanitizeEquipment(state.equipment);
+  state.equipment[key].owned = !state.equipment[key].owned;
+  var on = state.equipment[key].owned;
+  saveEquipment();
+  if (ownedEquips(state.equipment).indexOf(state.libEquip) < 0) state.libEquip = '전체';
+  var re = rebuildPlanForEquipment();
+  renderAll();
+  renderSettings();
+  var n = EXERCISES.filter(function (ex) { return ex.equip === d.equip; }).length;
+  toast(on
+    ? d.equip + ' 보유로 켰어요 · 도감에 ' + d.equip + ' 운동 ' + n + '종이 보여요' + (re ? ' · 맞춤 루틴 다시 짰어요' : '')
+    : d.equip + ' 보유를 껐어요 · 도감·자동 설계에서 빠져요' + (re ? ' · 맞춤 루틴 다시 짰어요' : ''));
+  vibrate(10);
+}
+function setEquipmentField(key, field, value) {
+  var d = equipDefByKey(key);
+  if (!d) return;
+  state.equipment = sanitizeEquipment(state.equipment);
+  if (field === 'kg' && d.kg) {
+    var kg = parseFloat(value);
+    if (!isFinite(kg) || kg <= 0 || kg > 500) return;
+    state.equipment[key].kg = Math.round(kg * 10) / 10;
+  } else if (field === 'count' && d.count) {
+    if (String(value).trim() === '') return;
+    state.equipment[key].count = clampInt(value, 1, 20, d.defCount);
+  } else return;
+  saveEquipment();
+  renderEquipNotes();
+  renderToday();
+  renderLibrary();
+}
+function renderEquipmentSettings() {
+  var box = el('equipmentSettings');
+  if (!box) return;
+  state.equipment = sanitizeEquipment(state.equipment);
+  var h = '';
+  EQUIP_DEFS.forEach(function (d) {
+    var item = state.equipment[d.key];
+    var on = !!item.owned;
+    var n = EXERCISES.filter(function (ex) { return ex.equip === d.equip; }).length;
+    h += '<div class="equip-row">';
+    h += '<div class="setting-head"><span class="setting-label">' + esc(d.equip) + '</span>'
+      + '<button type="button" class="switch' + (on ? ' on' : '') + '" role="switch" aria-checked="' + (on ? 'true' : 'false') + '" data-act="equip-toggle" data-equip="' + d.key + '" aria-label="' + esc(d.equip) + ' 보유"><span class="switch-knob" aria-hidden="true"></span></button></div>';
+    h += '<div class="equip-fields">';
+    if (d.kg) {
+      h += '<label class="equip-field"><span>무게</span><input class="equip-num" type="number" inputmode="decimal" step="0.5" min="0.5" max="500" data-field="equipKg" data-equip="' + d.key + '" value="' + fmtNum(item.kg) + '" aria-label="' + esc(d.equip) + ' 무게 kg"><span class="unit">kg</span></label>';
+    }
+    if (d.count) {
+      h += '<label class="equip-field"><span>개수</span><input class="equip-num" type="number" inputmode="numeric" step="1" min="1" max="20" data-field="equipCount" data-equip="' + d.key + '" value="' + item.count + '" aria-label="' + esc(d.equip) + ' 개수"><span class="unit">개</span></label>';
+    }
+    h += '<span class="hint equip-state">' + (on ? '보유 중 · 운동 ' + n + '종 표시' : '없음 · 운동 ' + n + '종 숨김') + '</span>';
+    h += '</div></div>';
+  });
+  box.innerHTML = h;
+}
+function renderEquipNotes() {
+  var summary = equipmentSummaryText(state.equipment);
+  var note = el('equipNote');
+  if (note) note.textContent = '보유 기구 · ' + summary + ' — 설정 탭에서 바꿀 수 있어요.';
+  var brand = el('brandEquipSub');
+  if (brand) {
+    var eq = sanitizeEquipment(state.equipment);
+    var parts = [];
+    EQUIP_DEFS.forEach(function (d) { if (eq[d.key].owned) parts.push(equipmentItemText(d, eq[d.key])); });
+    brand.textContent = parts.length ? parts.join(' · ') : '맨몸 홈트';
+  }
+  var info = el('appInfoEquip');
+  if (info) {
+    var visible = allExercises().filter(function (ex) { return exerciseAvailable(ex); }).length;
+    info.textContent = '· 보유 기구: ' + summary + ' — 도감에는 보유 기구 운동 ' + visible + '종이 보여요. 없는 기구 운동은 숨겨지고 자동 설계에서도 빠져요.';
+  }
 }
 function exportBackup() {
   try {
@@ -3298,11 +3438,13 @@ function overloadTarget(ex) {
   else if (rpe != null && rpe >= 9) { add = 0; why = '지난번 빡셌으니 같은 목표 유지'; }
   var targetR = maxR + add;
   var targetW = w;
-  /* 덤벨: 횟수가 충분히 쌓이고 여유 있으면 무게 +0.5kg, 대신 횟수는 기본으로 리셋 */
-  if (!isTime && ex.equip === '덤벨' && w > 0 && w < 7.5 && maxR >= 12 && !fail && (rpe == null || rpe <= 8)) {
-    targetW = Math.round((w + 0.5) * 10) / 10;
+  /* 무게 기구: 횟수가 충분히 쌓이고 여유 있으면 보유 무게까지 조금씩 올리고, 대신 횟수는 기본으로 리셋 */
+  var equipCap = isWeightedEquip(ex.equip) ? equipmentKg(ex.equip, state.equipment) : 0;
+  if (!isTime && equipCap > 0 && w > 0 && w < equipCap && maxR >= 12 && !fail && (rpe == null || rpe <= 8)) {
+    var inc = ex.equip === '바벨' ? 2.5 : 0.5;
+    targetW = Math.min(equipCap, Math.round((w + inc) * 10) / 10);
     targetR = Math.max(8, ex.reps || 10);
-    why = '횟수가 쌓여서 무게 +0.5kg';
+    why = '횟수가 쌓여서 무게 +' + fmtNum(targetW - w) + 'kg';
   }
   var lastText = (w > 0 ? fmtNum(w) + 'kg×' : '') + maxR + (isTime ? '초' : '회') + '×' + sets.length + '세트'
     + (rpe != null ? ' · RPE ' + rpe : '') + (fail ? ' · 실패' : '');
@@ -3361,6 +3503,12 @@ function chkListHTML(title, items, kind, editable) {
 function renderWarmupBox() {
   var box = el('warmupBox');
   if (!box) return;
+  if (state.stretchEnabled === false) {
+    box.innerHTML = '';
+    var offBox = el('stretchBox');
+    if (offBox) offBox.innerHTML = '';
+    return;
+  }
   var s = state.session;
   if (s) {
     if (!Array.isArray(s.warmup) || !s.warmup.length) {

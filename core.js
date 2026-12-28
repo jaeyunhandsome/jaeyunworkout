@@ -1,14 +1,102 @@
 /* JaeyunWorkout core.js — 운동 도감 데이터 + 순수 로직 (DOM 없음)
- * 미니앱 '홈트 플랜'(mini-apps/homefit/index.html)에서 그대로 옮긴 72종 운동 · 유튜브 직링크 · 기본 루틴 ·
+ * 미니앱 '홈트 플랜'(mini-apps/homefit/index.html)에서 옮긴 운동에 보유 기구별 운동을 더한 99종 운동 · 유튜브 직링크 · 기본 루틴 ·
  * 맞춤 설계 · 제외 운동 로직과 JSON 백업/복원 · Firebase 동기화 순수 로직을 담는다.
  * app.js보다 먼저 실행된다. */
 'use strict';
 
 var TABS = ['today', 'routines', 'library', 'history', 'coach', 'settings'];
 var MUSCLES = ['전체', '가슴', '등', '어깨', '팔', '하체', '코어', '전신'];
-var EQUIPS = ['전체', '맨몸', '덤벨', '치닝디핑', '악력기'];
+var EQUIPS = ['전체', '맨몸', '덤벨', '치닝디핑', '악력기', '바벨', '벤치', '풀업바', '밴드', '케틀벨'];
 var REST_OPTS = [30, 45, 60, 75, 90, 120];
 var DUMBBELL_KG = 7.5;
+
+/* ---------- 보유 기구 설정 (hf_equipment · 동기화·백업 포함) ----------
+ * 기본값 = 지금 보유 중인 덤벨 7.5kg×2 · 치닝디핑 · 악력기만 켜짐.
+ * 보유하지 않은 기구의 운동은 도감·자동 설계·추천에서 빠지지만, 기존 루틴에 담긴 운동은 그대로 남는다. */
+var EQUIP_DEFS = [
+  { key: 'dumbbell', equip: '덤벨', kg: true, count: true, defKg: 7.5, defCount: 2, defOwned: true },
+  { key: 'chinning', equip: '치닝디핑', defOwned: true },
+  { key: 'gripper', equip: '악력기', defOwned: true },
+  { key: 'barbell', equip: '바벨', kg: true, defKg: 20, defOwned: false },
+  { key: 'bench', equip: '벤치', defOwned: false },
+  { key: 'pullupbar', equip: '풀업바', defOwned: false },
+  { key: 'band', equip: '밴드', defOwned: false },
+  { key: 'kettlebell', equip: '케틀벨', kg: true, defKg: 12, defOwned: false }
+];
+function equipDefByKey(key) {
+  for (var i = 0; i < EQUIP_DEFS.length; i++) if (EQUIP_DEFS[i].key === key) return EQUIP_DEFS[i];
+  return null;
+}
+function equipDefByEquip(equip) {
+  for (var i = 0; i < EQUIP_DEFS.length; i++) if (EQUIP_DEFS[i].equip === equip) return EQUIP_DEFS[i];
+  return null;
+}
+function defaultEquipment() {
+  var out = {};
+  EQUIP_DEFS.forEach(function (d) {
+    var it = { owned: !!d.defOwned };
+    if (d.kg) it.kg = d.defKg;
+    if (d.count) it.count = d.defCount;
+    out[d.key] = it;
+  });
+  return out;
+}
+function sanitizeEquipment(o) {
+  var out = defaultEquipment();
+  if (!o || typeof o !== 'object') return out;
+  EQUIP_DEFS.forEach(function (d) {
+    var src = o[d.key];
+    if (!src || typeof src !== 'object') return;
+    if (typeof src.owned === 'boolean') out[d.key].owned = src.owned;
+    if (d.kg) {
+      var kg = Number(src.kg);
+      if (isFinite(kg) && kg > 0 && kg <= 500) out[d.key].kg = Math.round(kg * 10) / 10;
+    }
+    if (d.count) out[d.key].count = clampInt(src.count, 1, 20, d.defCount);
+  });
+  return out;
+}
+function currentEquipment(eqState) {
+  if (eqState && typeof eqState === 'object') return sanitizeEquipment(eqState);
+  if (typeof state !== 'undefined' && state && state.equipment) return sanitizeEquipment(state.equipment);
+  return defaultEquipment();
+}
+function equipmentOwned(equip, eqState) {
+  if (!equip || equip === '맨몸' || equip === '전체') return true;
+  var d = equipDefByEquip(equip);
+  if (!d) return true;
+  return !!currentEquipment(eqState)[d.key].owned;
+}
+/* 직접 추가한 운동은 기구 설정과 무관하게 항상 보인다 (사용자가 직접 넣은 운동이라서) */
+function exerciseAvailable(ex, eqState) {
+  if (!ex) return false;
+  if (ex.custom) return true;
+  return equipmentOwned(ex.equip, eqState);
+}
+function ownedEquips(eqState) {
+  var eq = currentEquipment(eqState);
+  var out = ['전체', '맨몸'];
+  EQUIP_DEFS.forEach(function (d) { if (eq[d.key].owned) out.push(d.equip); });
+  return out;
+}
+function equipmentItemText(d, item) {
+  var t = d.equip;
+  if (d.kg && item && item.kg > 0) t += ' ' + fmtNum(item.kg) + 'kg';
+  if (d.count && item && item.count > 1) t += '×' + item.count;
+  return t;
+}
+function equipmentSummaryText(eqState) {
+  var eq = currentEquipment(eqState);
+  var parts = [];
+  EQUIP_DEFS.forEach(function (d) { if (eq[d.key].owned) parts.push(equipmentItemText(d, eq[d.key])); });
+  return parts.length ? parts.join(', ') : '보유 기구 없음 (맨몸만)';
+}
+function equipmentKg(equip, eqState) {
+  var d = equipDefByEquip(equip);
+  if (!d || !d.kg) return 0;
+  var item = currentEquipment(eqState)[d.key];
+  return item && item.kg > 0 ? item.kg : (d.defKg || 0);
+}
 var MUSCLE_COLOR = { '가슴': '#f472b6', '등': '#60a5fa', '어깨': '#fbbf24', '팔': '#a78bfa', '하체': '#fb923c', '코어': '#2dd4bf', '전신': '#cbd5e1' };
 
 /* ---------- 인라인 SVG 아이콘 (유니코드 기호 대체 — 폰트 환경에서 빈 칸 방지) ---------- */
@@ -39,7 +127,7 @@ function icon(name, size) {
 }
 
 
-/* ---------- 운동 도감 (전부 맨몸 · 덤벨 · 치닝디핑 · 악력기) ---------- */
+/* ---------- 운동 도감 (맨몸 · 덤벨 · 치닝디핑 · 악력기 · 바벨 · 벤치 · 풀업바 · 밴드 · 케틀벨) ---------- */
 var EXERCISES = [
 
   { id: 'pushup', name: '푸시업', muscle: '가슴', equip: '맨몸', type: 'reps', reps: 12, sub: ['chest_all'], tip: '손은 어깨너비보다 살짝 넓게, 머리부터 발끝까지 몸을 일직선으로 유지해요. 내려갈 때 숨을 마시고 밀어 올릴 때 내쉽니다.' },
@@ -51,6 +139,8 @@ var EXERCISES = [
   { id: 'db_incline_press', name: '인클라인 덤벨 프레스', muscle: '가슴', equip: '덤벨', type: 'reps', reps: 12, sub: ['chest_up', 'front_delt'], tip: '침대나 의자 등받이에 등을 45도로 기대요. 덤벨을 가슴 위쪽(쇄골 아래)에서 시작해 천천히 밀어 올렸다가 내립니다. 가슴 상부와 어깨 앞쪽이 쓰입니다.' },
   { id: 'decline_pushup', name: '디클라인 푸시업 (의자)', muscle: '가슴', equip: '맨몸', type: 'reps', reps: 10, sub: ['chest_up'], tip: '발을 의자 위에 올리고 손은 어깨너비보다 살짝 넓게 바닥에 둬요. 머리 쪽으로 내려가 가슴 상부에 자극을 주고 밀어 올립니다.' },
   { id: 'db_squeeze_press', name: '덤벨 스퀴즈 프레스', muscle: '가슴', equip: '덤벨', type: 'reps', reps: 12, sub: ['chest_all'], tip: '바닥에 누워 덤벨 두 개를 가슴 앞에서 서로 꽉 붙여요. 붙인 채로 밀어 올리고 내려와 가슴 안쪽을 쫀득하게 조입니다.' },
+  { id: 'bb_bench_press', name: '바벨 벤치프레스', muscle: '가슴', equip: '바벨', type: 'reps', reps: 8, sub: ['chest_all'], tip: '벤치나 바닥에 누워 바를 가슴 위로 들어요. 팔꿈치를 45도쯤 벌린 채 가슴에 닿기 직전까지 내렸다가 숨을 내쉬며 밀어 올립니다. 혼자 할 때는 안전바나 가벼운 무게로.' },
+  { id: 'band_chest_press', name: '밴드 체스트 프레스', muscle: '가슴', equip: '밴드', type: 'reps', reps: 12, sub: ['chest_all'], tip: '밴드를 등 뒤로 돌려 양손으로 잡고 가슴 높이에서 앞으로 밀어내요. 끝에서 가슴을 조였다가 천천히 돌아옵니다. 몸이 흔들리면 한 발을 앞으로 내디뎌요.' },
 
   { id: 'pullup', name: '풀업 (턱걸이)', muscle: '등', also: '팔', equip: '치닝디핑', type: 'reps', reps: 6, sub: ['lat'], tip: '손을 어깨너비보다 넓게 잡고 어깨를 아래로 내려요. 가슴을 바 쪽으로 끌어올리며 턱이 바를 넘으면 잠깐 멈춥니다. 내려올 때도 천천히.' },
   { id: 'chinup', name: '친업 (언더그립)', muscle: '등', also: '이두', equip: '치닝디핑', type: 'reps', reps: 6, sub: ['lat', 'biceps'], tip: '손바닥을 얼굴 쪽으로 돌려 어깨너비로 잡아요. 팔꿈치를 몸통 옆으로 내리듯 당기며 턱을 바 위로 올립니다.' },
@@ -62,8 +152,13 @@ var EXERCISES = [
   { id: 'superman_hold', name: '슈퍼맨 홀드', muscle: '등', equip: '맨몸', type: 'time', reps: 30, sub: ['mid_back'], tip: '엎드려 팔과 다리를 쭉 뻗고 가슴과 허벅지를 바닥에서 들어 올려요. 목은 길게, 엉덩이와 등에 힘을 주며 30초간 버팁니다. 숨은 참지 마세요.' },
   { id: 'db_pullover', name: '덤벨 풀오버', muscle: '등', equip: '덤벨', type: 'reps', reps: 12, sub: ['lat'], tip: '바닥에 누워 덤벨 하나를 양손으로 가슴 위에 들어요. 팔을 살짝 굽힌 채 머리 뒤로 천천히 넘겼다가 다시 올립니다.' },
   { id: 'wide_pullup', name: '와이드 그립 풀업', muscle: '등', equip: '치닝디핑', type: 'reps', reps: 6, sub: ['lat'], tip: '손을 어깨너비 1.5배로 넓게 잡고 어깨를 아래로 내려요. 가슴을 바 쪽으로 끌어올리며 광배의 넓은 부분을 씁니다. 턱이 안 올라오면 네거티브로.' },
+  { id: 'bar_pullup', name: '풀업바 풀업', muscle: '등', also: '팔', equip: '풀업바', type: 'reps', reps: 6, sub: ['lat'], tip: '손을 어깨너비보다 넓게 잡고 어깨를 아래로 내려요. 가슴을 바 쪽으로 끌어올리며 턱이 바를 넘으면 잠깐 멈추고, 내려올 때도 천천히 펴 줍니다.' },
+  { id: 'bar_chinup', name: '풀업바 친업 (언더그립)', muscle: '등', also: '이두', equip: '풀업바', type: 'reps', reps: 6, sub: ['lat', 'biceps'], tip: '손바닥을 얼굴 쪽으로 돌려 어깨너비로 잡아요. 팔꿈치를 몸통 옆으로 내리듯 당기며 턱을 바 위로 올리고, 이두와 광배를 함께 씁니다.' },
   { id: 'inverted_row', name: '인버티드 로우', muscle: '등', equip: '치닝디핑', type: 'reps', reps: 10, sub: ['mid_back', 'lat'], tip: '치닝디핑의 낮은 봉 아래에 몸을 대각선으로 걸고 가슴을 봉 쪽으로 당겨요. 어깨뼈를 모으며 등 중앙 두께를 만들고, 내려갈 때 천천히 펴 줍니다.' },
   { id: 'db_shrug', name: '덤벨 슈러그', muscle: '등', equip: '덤벨', type: 'reps', reps: 15, sub: ['trap'], tip: '덤벨을 양옆에 들고 어깨를 귀 쪽으로 으쓱 올려요. 1초 멈췄다가 천천히 내립니다. 팔로 들지 말고 승모근으로 올리는 느낌으로.' },
+  { id: 'bb_row', name: '바벨 로우', muscle: '등', equip: '바벨', type: 'reps', reps: 10, sub: ['mid_back', 'lat'], tip: '무릎을 살짝 굽히고 상체를 45도로 숙여 바를 배꼽 쪽으로 당겨요. 어깨뼈를 모으며 1초 멈췄다가 천천히 내립니다. 허리는 곧게 유지하세요.' },
+  { id: 'kb_row', name: '케틀벨 로우', muscle: '등', equip: '케틀벨', type: 'reps', reps: 12, sub: ['mid_back', 'lat'], tip: '한 손을 의자나 무릎에 대고 상체를 숙여요. 케틀벨을 골반 옆으로 당기며 어깨뼈를 모으고, 숨을 내쉬며 천천히 내립니다. 좌우 번갈아 진행하세요.' },
+  { id: 'band_row', name: '밴드 로우', muscle: '등', equip: '밴드', type: 'reps', reps: 12, sub: ['mid_back', 'lat'], tip: '밴드를 발에 걸거나 문에 고정하고 양손으로 잡아요. 팔꿈치를 몸통 뒤로 당기며 날개뼈를 모으고, 끝에서 1초 버틴 뒤 천천히 펴 줍니다.' },
 
   { id: 'db_shoulder_press', name: '덤벨 숄더 프레스', muscle: '어깨', equip: '덤벨', type: 'reps', reps: 10, sub: ['front_delt', 'side_delt'], tip: '덤벨을 귀 옆에 들고 배에 힘을 줘요. 숨을 내쉬며 머리 위로 밀어 올리고, 내릴 때는 팔꿈치가 90도가 될 때까지 천천히.' },
   { id: 'db_lateral_raise', name: '덤벨 레터럴 레이즈', muscle: '어깨', equip: '덤벨', type: 'reps', reps: 12, sub: ['side_delt'], tip: '팔을 몸 옆에 두고 살짝 굽힌 채 어깨 높이까지 양옆으로 들어요. 반동 없이 2초에 걸쳐 천천히 내립니다.' },
@@ -72,6 +167,10 @@ var EXERCISES = [
   { id: 'db_arnold_press', name: '덤벨 아놀드 프레스', muscle: '어깨', equip: '덤벨', type: 'reps', reps: 10, sub: ['front_delt', 'side_delt'], tip: '덤벨을 가슴 앞에 들고 손바닥이 얼굴을 향하게 해요. 밀어 올리며 손바닥을 밖으로 돌리고, 내릴 때 다시 안으로 돌립니다.' },
   { id: 'db_upright_row', name: '덤벨 업라이트 로우', muscle: '어깨', equip: '덤벨', type: 'reps', reps: 12, sub: ['side_delt', 'trap'], tip: '덤벨을 허벅지 앞에 들고 팔꿈치를 옆으로 살짝 벌려 가슴 높이까지 올려요. 어깨가 찝찝하면 높이를 낮추세요.' },
   { id: 'db_bent_over_raise', name: '덤벨 벤트오버 레이즈', muscle: '어깨', equip: '덤벨', type: 'reps', reps: 12, sub: ['rear_delt', 'mid_back'], tip: '상체를 45도 숙이고 팔을 몸 뒤옆 대각선으로 들어 올려요. 후면 어깨로 당긴다는 느낌으로 1초 버틴 뒤 천천히 내립니다.' },
+  { id: 'bb_overhead_press', name: '바벨 오버헤드프레스', muscle: '어깨', equip: '바벨', type: 'reps', reps: 8, sub: ['front_delt', 'side_delt'], tip: '바를 쇄골 앞에 얹고 배와 엉덩이에 힘을 줘요. 숨을 내쉬며 머리 위로 곧게 밀어 올리고, 얼굴 앞을 지나 천천히 내립니다. 허리가 젖혀지지 않게.' },
+  { id: 'kb_press', name: '케틀벨 프레스', muscle: '어깨', equip: '케틀벨', type: 'reps', reps: 8, sub: ['front_delt', 'side_delt'], tip: '케틀벨을 어깨 앞에 랙 자세로 얹어요. 배에 힘을 주고 머리 위로 밀어 올려 팔이 귀 옆에 붙게 한 뒤 천천히 내립니다. 좌우 번갈아 진행하세요.' },
+  { id: 'band_face_pull', name: '밴드 페이스풀', muscle: '어깨', equip: '밴드', type: 'reps', reps: 15, sub: ['rear_delt', 'mid_back'], tip: '밴드를 얼굴 높이에 고정하고 양손으로 잡아요. 팔꿈치를 옆으로 벌리며 손을 귀 옆으로 당겨 후면 어깨와 등 위쪽을 조였다가 천천히 돌아갑니다.' },
+  { id: 'band_pull_apart', name: '밴드 풀어파트', muscle: '어깨', equip: '밴드', type: 'reps', reps: 15, sub: ['rear_delt'], tip: '밴드를 가슴 앞에서 양손으로 잡고 팔을 살짝 굽힌 채 양옆으로 벌려요. 어깨뼈를 모으며 가슴이 열리게 한 뒤 천천히 모읍니다. 가벼운 밴드로 자세부터.' },
 
   { id: 'chair_dips', name: '체어 딥스', muscle: '팔', also: '가슴', equip: '맨몸', type: 'reps', reps: 10, sub: ['triceps', 'chest_low'], tip: '의자 끝에 손을 짚고 엉덩이를 내려요. 팔꿈치가 90도가 될 때까지 내려갔다가 숨을 내쉬며 밀어 올립니다. 어깨가 아프면 깊이를 줄이세요.' },
   { id: 'db_triceps_ext', name: '덤벨 트라이셉스 익스텐션', muscle: '팔', equip: '덤벨', type: 'reps', reps: 12, sub: ['triceps'], tip: '덤벨 하나를 양손으로 머리 뒤에 잡아요. 팔꿈치를 고정한 채 머리 위로 펴 올리고, 뒤통수 쪽으로 천천히 내립니다.' },
@@ -85,6 +184,10 @@ var EXERCISES = [
   { id: 'gripper_squeeze', name: '악력기 스퀴즈 (양손)', muscle: '팔', equip: '악력기', type: 'reps', reps: 15, sub: ['forearm'], tip: '손잡이를 끝까지 꽉 닫고 1초 정지한 뒤 천천히 펴요. 손목이 안쪽이나 바깥으로 꺾이지 않게 중립을 유지합니다.' },
   { id: 'gripper_hold', name: '악력기 홀드 (버티기)', muscle: '팔', equip: '악력기', type: 'time', reps: 20, sub: ['forearm'], tip: '최대 악력에 가깝게 쥔 채 호흡을 멈추지 않고 정해진 시간 동안 끝까지 버텨요. 어깨에 힘이 들어가지 않게 내려 둡니다.' },
   { id: 'gripper_neg', name: '악력기 네거티브 (천천히 놓기)', muscle: '팔', equip: '악력기', type: 'reps', reps: 8, sub: ['forearm'], tip: '반대손으로 도와 완전히 닫은 뒤, 한 손으로 3~5초에 걸쳐 버티며 천천히 펴요. 펴는 속도가 느릴수록 좋습니다.' },
+  { id: 'bb_curl', name: '바벨 컬', muscle: '팔', equip: '바벨', type: 'reps', reps: 12, sub: ['biceps'], tip: '바를 어깨너비로 잡고 팔꿈치를 옆구리에 붙여요. 몸을 흔들지 말고 바를 어깨 쪽으로 들어 올렸다가 2초에 걸쳐 천천히 내립니다.' },
+  { id: 'band_curl', name: '밴드 컬', muscle: '팔', equip: '밴드', type: 'reps', reps: 15, sub: ['biceps'], tip: '밴드 가운데를 밟고 양끝을 잡아요. 팔꿈치를 고정한 채 손을 어깨 쪽으로 들어 올리고, 밴드 장력을 버티며 천천히 내립니다.' },
+  { id: 'bench_dips', name: '벤치 딥스', muscle: '팔', also: '가슴', equip: '벤치', type: 'reps', reps: 10, sub: ['triceps', 'chest_low'], tip: '벤치 끝에 손을 짚고 엉덩이를 벤치 가까이 내려요. 팔꿈치가 90도가 될 때까지 내려갔다가 숨을 내쉬며 밀어 올립니다. 어깨가 아프면 깊이를 줄이세요.' },
+  { id: 'bar_dead_hang', name: '풀업바 데드행', muscle: '팔', equip: '풀업바', type: 'time', reps: 20, sub: ['forearm', 'lat'], tip: '바를 어깨너비로 잡고 매달려 어깨를 살짝 내려요. 악력을 버티며 20초간 매달립니다. 전완근이 타는 느낌이면 제대로 하고 있어요.' },
 
   { id: 'db_goblet_squat', name: '덤벨 고블릿 스쿼트', muscle: '하체', equip: '덤벨', type: 'reps', reps: 12, sub: ['quads', 'glutes'], tip: '덤벨 머리를 양손으로 가슴 앞에 안아요. 발은 어깨너비, 엉덩이를 뒤로 빼며 무릎이 발끝 방향으로 굽혀지게 앉았다가 숨을 내쉬며 일어납니다.' },
   { id: 'db_lunge', name: '덤벨 런지', muscle: '하체', equip: '덤벨', type: 'reps', reps: 10, sub: ['quads', 'glutes'], tip: '한 발을 앞으로 크게 내디뎌요. 뒷무릎이 바닥에 닿기 직전까지 내려갔다가 앞발 뒤꿈치로 바닥을 밀며 올라옵니다. 상체는 곧게.' },
@@ -99,6 +202,14 @@ var EXERCISES = [
   { id: 'db_step_up', name: '덤벨 스텝업', muscle: '하체', equip: '덤벨', type: 'reps', reps: 10, sub: ['quads', 'glutes'], tip: '의자나 단단한 계단 위에 한 발을 올리고 그 발로 밀어 올라요. 반대 발은 살짝만 올렸다가 천천히 내립니다. 좌우 번갈아 진행하세요.' },
   { id: 'single_leg_rdl', name: '원레그 루마니안 데드리프트', muscle: '하체', equip: '덤벨', type: 'reps', reps: 10, sub: ['hams', 'glutes'], tip: '한 발로 서서 덤벨을 잡고 엉덩이를 뒤로 빼며 상체를 숙여요. 허벅지 뒤가 당기면 엉덩이를 조이며 일어납니다. 균형이 어려우면 벽을 짚으세요.' },
   { id: 'single_calf_raise', name: '한 발 카프 레이즈', muscle: '하체', equip: '맨몸', type: 'reps', reps: 12, sub: ['calves'], tip: '벽을 짚고 한 발로 서요. 발뒤꿈치를 최대한 높이 올려 1초 멈췄다가 천천히 내립니다. 양쪽 번갈아 진행하세요.' },
+  { id: 'bb_squat', name: '바벨 스쿼트', muscle: '하체', equip: '바벨', type: 'reps', reps: 8, sub: ['quads', 'glutes'], tip: '바를 등 위쪽에 얹고 발을 어깨너비로 벌려요. 엉덩이를 뒤로 빼며 무릎이 발끝 방향으로 굽혀지게 앉았다가 숨을 내쉬며 일어납니다. 가슴은 펴고 시선은 정면.' },
+  { id: 'bb_deadlift', name: '바벨 데드리프트', muscle: '하체', equip: '바벨', type: 'reps', reps: 6, sub: ['hams', 'glutes'], tip: '바를 정강이 가까이 두고 등을 곧게 편 채 엉덩이를 뒤로 빼요. 바닥을 밀어내듯 일어서며 엉덩이를 조이고, 같은 길로 천천히 내립니다. 허리가 말리면 무게를 줄이세요.' },
+  { id: 'kb_goblet_squat', name: '케틀벨 고블릿 스쿼트', muscle: '하체', equip: '케틀벨', type: 'reps', reps: 12, sub: ['quads', 'glutes'], tip: '케틀벨을 가슴 앞에 양손으로 안아요. 발은 어깨너비, 엉덩이를 뒤로 빼며 앉았다가 숨을 내쉬며 일어납니다. 팔꿈치가 무릎 안쪽을 스치면 깊이가 좋아요.' },
+  { id: 'kb_deadlift', name: '케틀벨 데드리프트', muscle: '하체', equip: '케틀벨', type: 'reps', reps: 12, sub: ['hams', 'glutes'], tip: '케틀벨을 발 사이에 두고 엉덩이를 뒤로 빼며 잡아요. 등을 곧게 편 채 엉덩이를 조이며 일어서고, 힙힌지 자세로 천천히 내립니다.' },
+  { id: 'band_squat', name: '밴드 스쿼트', muscle: '하체', equip: '밴드', type: 'reps', reps: 15, sub: ['quads', 'glutes'], tip: '밴드를 발 아래에 깔고 양끝을 어깨에 걸어요. 무릎을 바깥으로 밀며 앉았다가 엉덩이를 조이며 일어납니다. 일어설 때 밴드 장력이 가장 세게 느껴져요.' },
+  { id: 'bench_step_up', name: '벤치 스텝업', muscle: '하체', equip: '벤치', type: 'reps', reps: 10, sub: ['quads', 'glutes'], tip: '벤치 위에 한 발을 올리고 그 발로 밀어 올라요. 반대 발은 살짝만 올렸다가 천천히 내립니다. 벤치가 흔들리지 않는지 먼저 확인하고 좌우 번갈아 진행하세요.' },
+  { id: 'bench_hip_thrust', name: '벤치 힙 쓰러스트', muscle: '하체', equip: '벤치', type: 'reps', reps: 12, sub: ['glutes'], tip: '등 상부를 벤치 끝에 걸치고 무릎을 세워요. 엉덩이를 1초간 꽉 조이며 골반을 위로 밀어 올렸다가 천천히 내립니다. 턱은 살짝 당겨 목이 젖혀지지 않게.' },
+  { id: 'bench_bulgarian_split_squat', name: '벤치 불가리안 스플릿 스쿼트', muscle: '하체', equip: '벤치', type: 'reps', reps: 10, sub: ['glutes', 'quads'], tip: '뒤 발등을 벤치에 올리고 앞다리로 앉아요. 상체를 살짝 숙여 엉덩이와 허벅지 앞을 함께 씁니다. 균형이 어려우면 한 손을 벽에 짚으세요.' },
 
   { id: 'hanging_knee_raise', name: '행잉 니 레이즈', muscle: '코어', equip: '치닝디핑', type: 'reps', reps: 12, sub: ['abs_low'], tip: '바에 매달려 어깨를 살짝 조이고 다리를 모아요. 배에 힘을 주며 무릎을 가슴 쪽으로 끌어올렸다가 반동 없이 천천히 내립니다.' },
   { id: 'hanging_leg_raise', name: '행잉 레그 레이즈', muscle: '코어', equip: '치닝디핑', type: 'reps', reps: 10, sub: ['abs_low'], tip: '바에 매달려 다리를 곧게 펴요. 허리가 굽지 않게 배에 힘을 주며 다리를 수평 이상으로 올렸다가 천천히 내립니다. 흔들림이 크면 니 레이즈부터.' },
@@ -113,6 +224,8 @@ var EXERCISES = [
   { id: 'reverse_crunch', name: '리버스 크런치', muscle: '코어', equip: '맨몸', type: 'reps', reps: 12, sub: ['abs_low'], tip: '등을 대고 누워 무릎을 90도로 굽혀요. 골반을 말아 올리며 무릎을 가슴 쪽으로 당겼다가 천천히 내립니다. 반동 없이 진행하세요.' },
   { id: 'db_side_bend', name: '덤벨 사이드 벤드', muscle: '코어', equip: '덤벨', type: 'reps', reps: 12, sub: ['obliques'], tip: '덤벨 하나를 한 손에 들고 서요. 상체를 든 쪽으로 굽혔다가 반대쪽 옆구리를 조이며 돌아옵니다. 골반은 움직이지 않게 고정하세요.' },
   { id: 'bicycle_crunch', name: '바이시클 크런치', muscle: '코어', equip: '맨몸', type: 'reps', reps: 14, sub: ['abs_up', 'obliques'], tip: '누워서 반대쪽 팔꿈치와 무릎을 번갈아 가까이 붙여요. 몸통을 비틀며 복사근과 상복근을 함께 씁니다. 천천히 번갈아 진행하세요.' },
+  { id: 'bar_knee_raise', name: '풀업바 행잉 니 레이즈', muscle: '코어', equip: '풀업바', type: 'reps', reps: 12, sub: ['abs_low'], tip: '바에 매달려 어깨를 살짝 조이고 다리를 모아요. 배에 힘을 주며 무릎을 가슴 쪽으로 끌어올렸다가 반동 없이 천천히 내립니다.' },
+  { id: 'bar_leg_raise', name: '풀업바 행잉 레그 레이즈', muscle: '코어', equip: '풀업바', type: 'reps', reps: 10, sub: ['abs_low'], tip: '바에 매달려 다리를 곧게 펴요. 허리가 굽지 않게 배에 힘을 주며 다리를 수평 이상으로 올렸다가 천천히 내립니다. 흔들림이 크면 니 레이즈부터.' },
 
   { id: 'burpee', name: '버피', muscle: '전신', equip: '맨몸', type: 'reps', reps: 10, sub: ['full'], tip: '서 있다가 손을 바닥에 짚고 다리를 뒤로 뻗어 푸시업 자세를 만들어요. 다시 다리를 당겨 일어나며 가볍게 점프합니다. 동작은 빠르게, 숨은 리듬 있게.' },
   { id: 'jumping_jack', name: '점핑잭', muscle: '전신', equip: '맨몸', type: 'reps', reps: 30, sub: ['full'], tip: '팔을 벌리며 뛰어올라 양발을 어깨너비보다 넓게 벌리고, 다시 모으며 팔을 내려요. 무릎에 충격이 오면 한 발씩 번갈아 해도 좋습니다.' },
@@ -120,6 +233,8 @@ var EXERCISES = [
   { id: 'high_knees', name: '제자리 높은 무릎', muscle: '전신', equip: '맨몸', type: 'time', reps: 30, sub: ['full'], tip: '제자리에서 무릎을 허리 높이까지 번갈아 들어요. 팔을 자연스럽게 흔들며 30초간 리듬을 유지합니다.' },
   { id: 'db_swing', name: '덤벨 스윙', muscle: '전신', equip: '덤벨', type: 'reps', reps: 15, sub: ['full', 'glutes', 'hams'], tip: '덤벨을 양손으로 잡고 엉덩이를 뒤로 빼며 접었다가, 엉덩이를 앞으로 밀며 가슴 높이까지 흔들어 올려요. 팔로 들지 말고 엉덩이 힘으로.' },
   { id: 'shadow_boxing', name: '제자리 복싱', muscle: '전신', equip: '맨몸', type: 'time', reps: 30, sub: ['full'], tip: '제자리에서 잽과 스트레이트를 번갈아 빠르게 냅니다. 무릎을 살짝 굽히고 발은 계속 리듬 있게 움직이며 30초간 심박을 올려요.' },
+  { id: 'kb_swing', name: '케틀벨 스윙', muscle: '전신', equip: '케틀벨', type: 'reps', reps: 15, sub: ['full', 'glutes', 'hams'], tip: '케틀벨을 양손으로 잡고 엉덩이를 뒤로 빼며 접었다가, 엉덩이를 앞으로 밀며 가슴 높이까지 흔들어 올려요. 팔로 들지 말고 엉덩이 힘으로, 등은 곧게.' },
+  { id: 'kb_turkish_getup', name: '케틀벨 터키시 겟업', muscle: '전신', equip: '케틀벨', type: 'reps', reps: 6, sub: ['full', 'abs_up'], tip: '누운 자세에서 케틀벨을 한 손으로 머리 위에 들어요. 시선은 케틀벨에 두고 팔꿈치·손·무릎을 거쳐 천천히 일어나고, 같은 순서로 거꾸로 내려옵니다. 가벼운 무게로 천천히.' },
 
 ];
 
@@ -206,7 +321,7 @@ function ytBtnHTML(ex) {
     return '<a href="' + href + '" class="ytbtn" data-yt="' + esc(ex.id) + '">' + label + icon('ext', 14) + '</a>';
   }
   return '<a href="' + YT_SEARCH_HREF + '" class="ytbtn" data-yt="search">유튜브에서 검색하기' + icon('ext', 14) + '</a>' +
-    '<p class="ythint">직접 추가한 운동이에요. 유튜브에서 운동 이름을 그대로 검색해 보세요.</p>';
+    '<p class="ythint">자세 영상이 아직 없어요. 유튜브에서 운동 이름을 그대로 검색해 보세요.</p>';
 }
 function artTipHTML(ex) {
   /* 제외 버튼은 카드 하단 exfoot의 '영구 제외' 하나로만 둔다 (상세 패널 중복 제거) */
@@ -448,7 +563,7 @@ function buildFinisherQueue(cut) {
   cut.forEach(function (id) {
     var area = cutById(id);
     if (!area) return;
-    area.fins.forEach(function (exId) { if (exById(exId) && !isExcluded(exId) && q.indexOf(exId) < 0) q.push(exId); });
+    area.fins.forEach(function (exId) { var fx = exById(exId); if (fx && exerciseAvailable(fx) && !isExcluded(exId) && q.indexOf(exId) < 0) q.push(exId); });
   });
   return q;
 }
@@ -473,6 +588,7 @@ function generatePlan(goal) {
   var dayList = [];
   tpl.forEach(function (t, di) {
     var pool = EXERCISES.filter(function (ex) {
+      if (!exerciseAvailable(ex)) return false;
       if (isExcluded(ex.id)) return false;
       for (var pi = 0; pi < t.parts.length; pi++) if (exMatchesPart(ex, t.parts[pi])) return true;
       return false;
@@ -857,7 +973,7 @@ var DEFAULT_SEED = {
 };
 
 /* ============================================================ JSON 백업 / 복원 (순수 로직)
- * - 내보내기: { app: 'JaeyunWorkout', schema: 1, exportedAt, data: { routines, customEx, excluded, goal, restSec, active, logs, prs } }
+ * - 내보내기: { app: 'JaeyunWorkout', schema: 1, exportedAt, data: { routines, customEx, excluded, goal, restSec, active, logs, prs, body, schedule, stretchEnabled, equipment } }
  * - 비밀 키·계정 정보·Firebase 설정은 들어가지 않는다.
  * - 가져오기: sanitizeSnapshot으로 모든 필드를 검증·보정해 잘못된 파일로도 앱이 깨지지 않는다. */
 
@@ -1131,7 +1247,7 @@ var JWBackup = (function () {
         if (typeof sv === 'string' && sv) schedule[String(di)] = sv.slice(0, 60);
       }
     }
-    return { ok: true, error: '', snapshot: { routines: routines, customEx: customEx, excluded: excluded, goal: goal, restSec: restSec, active: active, logs: logs, prs: prs, body: body, schedule: schedule } };
+    return { ok: true, error: '', snapshot: { routines: routines, customEx: customEx, excluded: excluded, goal: goal, restSec: restSec, active: active, logs: logs, prs: prs, body: body, schedule: schedule, stretchEnabled: d.stretchEnabled !== false, equipment: sanitizeEquipment(d.equipment) } };
   }
 
   function build(snap) {
@@ -1148,7 +1264,9 @@ var JWBackup = (function () {
         logs: clone(s.logs || []),
         prs: clone(s.prs || []),
         body: clone(s.body || []),
-        schedule: clone(s.schedule || {})
+        schedule: clone(s.schedule || {}),
+        stretchEnabled: s.stretchEnabled !== false,
+        equipment: sanitizeEquipment(s.equipment)
       }
     };
   }
@@ -1400,10 +1518,12 @@ var JWSync = (function () {
     var g = snap.goal && typeof snap.goal === 'object' ? snap.goal : null;
     var hasGoal = !!(g && ((g.build && g.build.length) || (g.cut && g.cut.length) || (g.plan && g.plan.dayList && g.plan.dayList.length)));
     var active = !!(snap.active && typeof snap.active === 'object' && Array.isArray(snap.active.exercises) && snap.active.exercises.length);
+    var settingsChanged = snap.stretchEnabled === false
+      || JSON.stringify(sanitizeEquipment(snap.equipment)) !== JSON.stringify(defaultEquipment());
     return {
       logs: logs, prs: prs, routines: routines, customEx: customEx, excluded: excluded, customRoutines: customRoutines,
       hasGoal: hasGoal, active: active,
-      hasData: logs > 0 || prs > 0 || customEx > 0 || excluded > 0 || customRoutines > 0 || hasGoal || active
+      hasData: logs > 0 || prs > 0 || customEx > 0 || excluded > 0 || customRoutines > 0 || hasGoal || active || settingsChanged
     };
   }
   function collectData(snap) {
@@ -1478,7 +1598,11 @@ var JWSync = (function () {
     var goal = goalHas(l.goal) ? l.goal : (goalHas(r.goal) ? r.goal : l.goal);
     return {
       routines: routines, customEx: customEx, excluded: excluded, goal: goal,
-      restSec: l.restSec, active: l.active || r.active || null, logs: logs, prs: prs
+      restSec: l.restSec, active: l.active || r.active || null, logs: logs, prs: prs,
+      body: (l.body && l.body.length) ? l.body : (r.body || []),
+      schedule: (l.schedule && Object.keys(l.schedule).length) ? l.schedule : (r.schedule || {}),
+      stretchEnabled: l.stretchEnabled !== false,
+      equipment: sanitizeEquipment(l.equipment)
     };
   }
 
