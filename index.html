@@ -14,7 +14,7 @@
 <link rel="icon" href="./favicon-32.png" sizes="32x32" type="image/png">
 <link rel="apple-touch-icon" href="./apple-touch-icon.png">
 <link rel="manifest" href="./manifest.webmanifest">
-<link rel="stylesheet" href="./styles.css?v=19">
+<link rel="stylesheet" href="./styles.css?v=20">
 </head>
 <body>
 <a class="skip-link" href="#main">본문으로 건너뛰기</a>
@@ -237,25 +237,6 @@
   </section>
 
   <section class="view" id="viewCoach" hidden>
-    <div class="panel coachpanel">
-      <div class="subhead"><span>🤖 AI 코치</span><span class="quiet">내 API 키 사용 (BYOK)</span></div>
-      <p class="hint">본인 API 키를 넣으면 최근 운동 기록·부위별 회복 상태·루틴·제외 운동을 보고 코치가 답해요. <b>키는 이 브라우저(localStorage)에만 저장</b>되고, 선택한 제공사로만 전송돼요. Google 동기화와 JSON 백업에는 절대 들어가지 않아요.</p>
-      <div class="cgrid">
-        <label class="cfield"><span>제공사</span><div class="sel"><select class="text" id="coachProvider" data-field="coachProvider" aria-label="AI 제공사">
-          <option value="openrouter">OpenRouter</option>
-          <option value="gemini">Gemini (Google)</option>
-          <option value="openai">OpenAI</option>
-        </select></div></label>
-        <label class="cfield"><span>모델 이름</span><input class="text" id="coachModel" type="text" data-field="coachModel" placeholder="모델 이름" autocomplete="off" autocapitalize="off" spellcheck="false" aria-label="모델 이름"></label>
-        <label class="cfield wide"><span>API 키</span><input class="text" id="coachKey" type="password" data-field="coachKey" placeholder="키를 붙여넣고 저장" autocomplete="off" autocapitalize="off" spellcheck="false" aria-label="API 키"></label>
-      </div>
-      <p class="hint" id="coachKeyState"></p>
-      <div class="coach-key-actions">
-        <button class="btn small primary" type="button" data-act="coach-save-key">키 저장</button>
-        <button class="btn small danger-ghost" type="button" data-act="coach-delete-key">키 삭제</button>
-        <button class="btn small ghost" type="button" data-act="coach-clear">대화 지우기</button>
-      </div>
-    </div>
     <div class="panel coachchat">
       <div id="coachMsgs" class="coach-msgs" aria-live="polite"></div>
       <p class="hint msg-err" id="coachError" hidden></p>
@@ -328,6 +309,27 @@
     <div class="panel">
       <p class="hint">가지고 있는 기구만 켜 두세요. 없는 기구의 운동은 도감에서 숨겨지고 맞춤 루틴 자동 설계와 AI 코치 추천에서도 빠져요. 기존 루틴에 이미 담긴 운동은 지워지지 않고 '기구 없음'으로 표시만 돼요. 보유 여부와 무게·개수는 동기화와 JSON 백업에 포함돼요.</p>
       <div id="equipmentSettings"></div>
+    </div>
+
+    <div class="sec-head"><h2>AI 코치</h2></div>
+    <div class="panel coachpanel">
+      <div class="subhead"><span>🤖 AI 코치</span><span class="quiet">내 API 키 사용 (BYOK)</span></div>
+      <p class="hint">본인 API 키를 넣으면 최근 운동 기록·부위별 회복 상태·루틴·제외 운동을 보고 코치가 답해요. <b>키는 이 브라우저(localStorage)에만 저장</b>되고, 선택한 제공사로만 전송돼요. Google 동기화와 JSON 백업에는 절대 들어가지 않아요.</p>
+      <div class="cgrid">
+        <label class="cfield"><span>제공사</span><div class="sel"><select class="text" id="coachProvider" data-field="coachProvider" aria-label="AI 제공사">
+          <option value="openrouter">OpenRouter</option>
+          <option value="gemini">Gemini (Google)</option>
+          <option value="openai">OpenAI</option>
+        </select></div></label>
+        <label class="cfield"><span>모델 이름</span><input class="text" id="coachModel" type="text" data-field="coachModel" placeholder="모델 이름" autocomplete="off" autocapitalize="off" spellcheck="false" aria-label="모델 이름"></label>
+        <label class="cfield wide"><span>API 키</span><input class="text" id="coachKey" type="password" data-field="coachKey" placeholder="키를 붙여넣고 저장" autocomplete="off" autocapitalize="off" spellcheck="false" aria-label="API 키"></label>
+      </div>
+      <p class="hint" id="coachKeyState"></p>
+      <div class="coach-key-actions">
+        <button class="btn small primary" type="button" data-act="coach-save-key">키 저장</button>
+        <button class="btn small danger-ghost" type="button" data-act="coach-delete-key">키 삭제</button>
+        <button class="btn small ghost" type="button" data-act="coach-clear">대화 지우기</button>
+      </div>
     </div>
 
     <div class="sec-head"><h2>화면</h2></div>
@@ -475,7 +477,7 @@
 </div>
 
 <noscript><p style="padding:24px;color:#eef2f7;background:#090c10">JaeyunWorkout는 JavaScript가 필요해요. 브라우저에서 JavaScript를 켜 주세요.</p></noscript>
-<script src="./core.js?v=19"></script>
-<script src="./app.js?v=19"></script>
+<script src="./core.js?v=20"></script>
+<script src="./app.js?v=20"></script>
 </body>
 </html>

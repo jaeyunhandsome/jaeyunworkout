@@ -1903,7 +1903,7 @@ function coachSend(textOverride) {
   var key = coachKeyOf(p);
   if (!key) {
     state.coach.inputDraft = text;
-    state.coach.error = COACH_PROVIDERS[p].label + ' API 키가 없어요. 위에 키를 붙여넣고 키 저장을 먼저 눌러 주세요. 질문은 입력칸에 남겨 뒀어요.';
+    state.coach.error = COACH_PROVIDERS[p].label + ' API 키가 없어요. 설정 → AI 코치에서 키를 붙여넣고 키 저장을 먼저 눌러 주세요. 질문은 입력칸에 남겨 뒀어요.';
     renderCoach();
     return;
   }
