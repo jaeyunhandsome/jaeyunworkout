@@ -929,3 +929,97 @@
   .logedit-set { display: inline-flex; align-items: center; gap: 4px; color: var(--quiet); }
   .logedit-set .num { width: 62px; min-height: 40px; font-size: 16px; }
   .toast-undo { appearance: none; background: transparent; border: 0; color: var(--purple); font: inherit; font-weight: 800; cursor: pointer; padding: 4px 6px; }
+
+  /* ============================================================ v24 플랜핏 스타일 개편
+   * 하단 고정 탭바(운동·분석·프로필·코치) + 큰 제목 + 플랜 카드. 색은 시리즈 보라 유지.
+   * 커뮤니티·광고·프리미엄 요소 없음. */
+  .pf-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 4px 2px 0; }
+  .pf-title { margin: 0; font-size: 26px; font-weight: 800; letter-spacing: -0.03em; }
+  .pf-gear { display: inline-flex !important; }
+  .pf-planlabel { font-size: 17px; font-weight: 800; letter-spacing: -0.02em; padding: 2px 2px 0; }
+  .pf-plancard { border-radius: 22px; padding: 16px 14px; gap: 12px; }
+  .pf-muscles { display: flex; flex-wrap: wrap; gap: 8px 14px; }
+  .pf-muscle { display: inline-flex; flex-direction: column; align-items: center; gap: 4px; font-size: 12px; font-weight: 700; color: var(--text); min-width: 40px; }
+  .pf-muscle i { width: 34px; height: 34px; border-radius: 12px; display: block; opacity: .85; }
+  .pf-stats { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; background: var(--panel); border: 1px solid var(--line); border-radius: 18px; padding: 14px 6px; }
+  .pf-stat { display: flex; flex-direction: column; align-items: center; gap: 7px; font-size: 12.5px; font-weight: 700; color: var(--text); text-align: center; min-width: 0; }
+  .pf-stat svg { color: var(--quiet); }
+  .pf-cta { min-height: 56px; border-radius: 16px; font-size: 16px; font-weight: 800; }
+  .pf-quick { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+  .pf-quickcard {
+    appearance: none; border: 1px solid var(--line); background: var(--card); color: var(--text);
+    border-radius: 18px; padding: 16px 14px; min-height: 86px; cursor: pointer; text-align: left;
+    display: flex; align-items: center; gap: 12px; font-size: 15px; font-weight: 700; line-height: 1.35;
+  }
+  .pf-quickcard:active { transform: scale(.98); }
+  .pf-qicon { flex: 0 0 auto; width: 44px; height: 44px; border-radius: 14px; background: var(--panel); display: inline-flex; align-items: center; justify-content: center; color: var(--purple); }
+  .pf-equiprow {
+    appearance: none; width: 100%; border: 1px solid var(--line); background: var(--card); color: var(--text);
+    border-radius: 18px; padding: 14px; min-height: 64px; cursor: pointer; text-align: left;
+    display: flex; align-items: center; gap: 12px; font: inherit;
+  }
+  .pf-equiprow:active { transform: scale(.99); }
+  .pf-equipmeta { flex: 1 1 auto; min-width: 0; display: flex; flex-direction: column; gap: 1px; }
+  .pf-equiplabel { font-size: 12px; color: var(--quiet); font-weight: 600; }
+  .pf-equipval { font-size: 15px; font-weight: 800; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .pf-card { border-radius: 22px; padding: 18px 14px; }
+  .pf-cardtitle { font-size: 19px; font-weight: 800; letter-spacing: -0.02em; line-height: 1.35; text-align: center; }
+  .pf-seg { display: grid; grid-template-columns: repeat(3, 1fr); gap: 4px; background: var(--panel); border: 1px solid var(--line); border-radius: 999px; padding: 4px; }
+  .pf-segbtn { appearance: none; border: 0; background: transparent; color: var(--quiet); font: inherit; font-size: 13px; font-weight: 700; min-height: 38px; border-radius: 999px; cursor: pointer; }
+  .pf-segbtn.on { background: var(--text); color: var(--ground); }
+  .pf7chart { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 6px; align-items: end; padding-top: 4px; }
+  .pf7wrap { height: 120px; }
+  .pf-bodyrow { display: flex; flex-wrap: wrap; gap: 10px 12px; justify-content: center; padding: 4px 0; }
+  .pf-fatigue em { font-style: normal; font-size: 11px; color: var(--quiet); font-weight: 600; }
+  .pf-radar { display: block; width: min(300px, 100%); height: auto; margin: 0 auto; }
+  .pf-radar-label { fill: var(--text); font-size: 11px; font-weight: 700; }
+  .pf-radar-val { fill: var(--purple); font-size: 10px; font-weight: 700; }
+  .pf-cmpchart { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 6px; align-items: end; }
+  .pf-cmpcol { display: flex; flex-direction: column; align-items: center; gap: 4px; min-width: 0; }
+  .pf-cmpbars { display: flex; align-items: flex-end; gap: 3px; height: 110px; width: 100%; justify-content: center; }
+  .pf-cmpbars i { display: block; width: 12px; border-radius: 5px 5px 0 0; background: rgba(148, 161, 179, .45); }
+  .pf-cmpbars i.cur { background: var(--purple); }
+  .pf-cmpval { font-size: 10.5px; color: var(--quiet); white-space: nowrap; }
+  .pf-legend { display: inline-block; width: 10px; height: 10px; border-radius: 3px; margin: 0 4px 0 8px; vertical-align: -1px; }
+  .pf-legend.prev { background: rgba(148, 161, 179, .45); margin-left: 0; }
+  .pf-legend.cur { background: var(--purple); }
+  .pf-subtabs { display: grid; grid-template-columns: 1fr 1fr; border-bottom: 1px solid var(--line); }
+  .pf-subtab { appearance: none; border: 0; background: transparent; color: var(--quiet); font: inherit; font-size: 15px; font-weight: 700; min-height: 46px; display: flex; align-items: center; justify-content: center; cursor: pointer; border-bottom: 2px solid transparent; margin-bottom: -1px; }
+  .pf-subtab.on { color: var(--text); border-bottom-color: var(--purple); }
+  .pf-totalrow { display: flex; justify-content: space-between; gap: 8px; background: var(--card); border: 1px solid var(--line); border-radius: 16px; padding: 14px; font-size: 14px; font-weight: 800; }
+  .pf-totalrow span:last-child { color: var(--quiet); font-weight: 700; }
+  .pf-addcard { align-items: center; text-align: center; border-radius: 22px; padding: 22px 16px; }
+  .pf-addicon { width: 56px; height: 56px; border-radius: 50%; background: var(--purple-soft); color: var(--purple); display: flex; align-items: center; justify-content: center; }
+  .pf-addhint { text-align: center; }
+  .pf-addbtn { min-width: 180px; min-height: 52px; border-radius: 14px; font-size: 16px; font-weight: 800; }
+  .pf-weightcard { flex-direction: column; align-items: flex-start; justify-content: space-between; min-height: 128px; position: relative; overflow: hidden; }
+  .pf-pulse { color: var(--blue); }
+  .pf-weighttext { font-size: 16px; font-weight: 800; line-height: 1.4; }
+  .pf-ring { position: absolute; right: -22px; bottom: -34px; width: 104px; height: 104px; border-radius: 50%; border: 12px solid rgba(167, 139, 250, .35); }
+  /* 하단 고정 탭바 (모바일) */
+  .pf-bottombar {
+    position: fixed; left: 0; right: 0; bottom: 0; z-index: 58;
+    display: grid; grid-template-columns: repeat(4, 1fr);
+    background: rgba(13, 17, 23, .97); border-top: 1px solid var(--line);
+    padding: 6px 8px calc(6px + env(safe-area-inset-bottom));
+  }
+  .pf-btab {
+    appearance: none; border: 0; background: transparent; color: var(--quiet);
+    font: inherit; font-size: 11.5px; font-weight: 700; cursor: pointer;
+    display: flex; flex-direction: column; align-items: center; gap: 3px;
+    min-height: 52px; padding: 6px 2px 2px; border-radius: 14px;
+  }
+  .pf-btab.on { color: var(--purple); }
+  @media (max-width: 899.98px) {
+    #main { padding-bottom: calc(92px + env(safe-area-inset-bottom)); }
+    .wrap { padding-bottom: 0; }
+    .restbar { bottom: calc(64px + env(safe-area-inset-bottom)); padding-bottom: 12px; z-index: 57; }
+    body.coach-open #main { padding-bottom: calc(80px + env(safe-area-inset-bottom)); }
+    /* 접기 끔 모드에서도 상단 탭바 대신 하단 탭바 사용 */
+    body.sidebar-collapse-off .top { display: none !important; }
+  }
+  @media (min-width: 900px) {
+    .pf-bottombar { display: none; }
+    .pf-head { padding-top: 0; }
+    #viewAnalysis .panel, #viewHistory .panel { max-width: 760px; }
+  }

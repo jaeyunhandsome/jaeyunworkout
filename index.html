@@ -14,7 +14,7 @@
 <link rel="icon" href="./favicon-32.png" sizes="32x32" type="image/png">
 <link rel="apple-touch-icon" href="./apple-touch-icon.png">
 <link rel="manifest" href="./manifest.webmanifest">
-<link rel="stylesheet" href="./styles.css?v=23">
+<link rel="stylesheet" href="./styles.css?v=24">
 </head>
 <body>
 <a class="skip-link" href="#main">본문으로 건너뛰기</a>
@@ -37,10 +37,11 @@
       <button type="button" id="sidebarCloseBtn" class="sidebar-toggle sidebar-close-btn" data-act="sidebar-toggle" aria-label="사이드바 접기" title="사이드바 접기" aria-expanded="true"><svg class="ic" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M9.5 4v16"/></svg></button>
     </div>
     <nav class="tabbar" id="tabbar" role="tablist" aria-label="JaeyunWorkout 탭">
-      <button class="tab on" type="button" id="tabToday" role="tab" aria-selected="true" data-act="tab" data-tab="today"><span class="t-full">오늘 운동</span><span class="t-short">오늘</span></button>
+      <button class="tab on" type="button" id="tabToday" role="tab" aria-selected="true" data-act="tab" data-tab="today"><span class="t-full">운동</span><span class="t-short">운동</span></button>
+      <button class="tab" type="button" id="tabAnalysis" role="tab" aria-selected="false" data-act="tab" data-tab="analysis"><span class="t-full">분석</span><span class="t-short">분석</span></button>
       <button class="tab" type="button" id="tabRoutines" role="tab" aria-selected="false" data-act="tab" data-tab="routines"><span class="t-full">루틴</span><span class="t-short">루틴</span></button>
       <button class="tab" type="button" id="tabLibrary" role="tab" aria-selected="false" data-act="tab" data-tab="library"><span class="t-full">도감</span><span class="t-short">도감</span></button>
-      <button class="tab" type="button" id="tabHistory" role="tab" aria-selected="false" data-act="tab" data-tab="history"><span class="t-full">기록</span><span class="t-short">기록</span></button>
+      <button class="tab" type="button" id="tabHistory" role="tab" aria-selected="false" data-act="tab" data-tab="history"><span class="t-full">프로필</span><span class="t-short">프로필</span></button>
       <button class="tab" type="button" id="tabCoach" role="tab" aria-selected="false" data-act="tab" data-tab="coach"><span class="t-full">AI 코치</span><span class="t-short">코치</span></button>
     </nav>
     <button class="tab tab-settings" type="button" id="tabSettings" role="tab" aria-selected="false" data-act="tab" data-tab="settings"><span class="t-full"><svg class="ic" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3.2"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>설정</span><span class="t-short">설정</span></button>
@@ -56,7 +57,9 @@
   <main id="main">
     <button type="button" id="sidebarOpenBtn" class="sidebar-toggle sidebar-open-btn" data-act="sidebar-toggle" aria-label="사이드바 열기" aria-expanded="true" title="사이드바 열기"><svg class="ic" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16"/></svg></button>
   <section class="view" id="viewToday">
-    <div class="statuscard">
+    <div class="pf-head"><h2 class="pf-title">운동</h2><button type="button" class="settings-gear pf-gear" data-act="tab" data-tab="settings" aria-label="설정 열기" title="설정" aria-pressed="false"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3.2"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg></button></div>
+    <div class="pf-planlabel"><span id="pfPlanLabel">오늘 플랜</span></div>
+    <div class="statuscard pf-plancard">
       <div class="status-top">
         <div class="status-main">
           <span id="todayTitle">상체 밀기</span>
@@ -65,6 +68,10 @@
         <div class="status-count" id="todayStatus">0/18 세트 · 00:00</div>
       </div>
       <div class="prog"><i id="progFill"></i></div>
+      <div class="pf-muscles" id="pfMuscles" aria-label="오늘 운동 부위"></div>
+      <div class="pf-stats" id="pfStats"></div>
+      <p class="equipnote" id="startHint">시작 전 미리보기예요. 준비되면 아래 <b>운동 시작</b>을 누르세요. 타이머는 시작을 누를 때부터 흘러요.</p>
+      <button class="btn primary wide startbtn pf-cta" id="startBtn" type="button" data-act="startSession">추천 운동 시작하기</button>
       <button class="btn small ghost wide" id="todayDesignerBtn" type="button" data-act="openDesigner">🎯 맞춤 설계 — 키울 부위 · 뺄 부위 고르기</button>
       <div class="chiprow" id="routineChips"></div>
       <div class="restset">
@@ -72,6 +79,15 @@
         <div class="chiprow" id="restChips"></div>
       </div>
     </div>
+    <div class="pf-quick">
+      <button class="pf-quickcard" type="button" data-act="newRoutine"><span class="pf-qicon"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 20h9M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg></span><span>운동 직접<br>만들기</span></button>
+      <button class="pf-quickcard" type="button" data-act="tab" data-tab="library"><span class="pf-qicon"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 21l-7-4-7 4V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2Z"/></svg></span><span>저장한<br>운동 보기</span></button>
+    </div>
+    <button class="pf-equiprow" type="button" data-act="tab" data-tab="settings">
+      <span class="pf-qicon"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6.5 6.5v11M3.5 9v6M17.5 6.5v11M20.5 9v6M6.5 12h11"/></svg></span>
+      <span class="pf-equipmeta"><span class="pf-equiplabel">헬스장/내 장비</span><span class="pf-equipval" id="pfEquipVal">내 장비</span></span>
+      <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg>
+    </button>
     <div id="todayBanner"></div>
     <div class="panel recoverypanel" id="recoveryPanel">
       <div class="subhead"><span>💪 근육 회복</span><span class="quiet" id="recoverySummary"></span></div>
@@ -87,8 +103,6 @@
     </div>
     <div id="stretchBox"></div>
     <div id="memoBox"></div>
-    <p class="equipnote" id="startHint">시작 전 미리보기예요. 준비되면 아래 <b>운동 시작</b>을 누르세요. 타이머는 시작을 누를 때부터 흘러요.</p>
-    <button class="btn primary wide startbtn" id="startBtn" type="button" data-act="startSession">운동 시작</button>
     <div class="sessctl" id="sessionCtl" hidden>
       <button class="btn ghost" id="pauseBtn" type="button" data-act="togglePause" aria-pressed="false">일시정지</button>
       <button class="btn danger-ghost" id="cancelBtn" type="button" data-act="askCancelSession">운동 취소</button>
@@ -96,7 +110,49 @@
     <button class="btn primary wide" id="finishBtn" type="button" data-act="finish" hidden>운동 완료</button>
   </section>
 
+  <section class="view" id="viewAnalysis" hidden>
+    <div class="pf-head"><h2 class="pf-title">분석</h2><button type="button" class="settings-gear pf-gear" data-act="tab" data-tab="settings" aria-label="설정 열기" title="설정" aria-pressed="false"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3.2"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg></button></div>
+    <div class="panel pf-card">
+      <div class="subhead"><span>최근 7일 운동</span><span class="quiet" id="pf7Range"></span></div>
+      <div class="pf-seg" role="group" aria-label="최근 7일 지표">
+        <button class="pf-segbtn" type="button" data-act="pfMetric" data-v="vol" aria-pressed="false">무게</button>
+        <button class="pf-segbtn on" type="button" data-act="pfMetric" data-v="sets" aria-pressed="true">칼로리</button>
+        <button class="pf-segbtn" type="button" data-act="pfMetric" data-v="mins" aria-pressed="false">시간</button>
+      </div>
+      <div id="pf7Chart"></div>
+    </div>
+    <div class="panel pf-card">
+      <div class="pf-cardtitle">지금 어떤 근육이<br>불타고 있을까?</div>
+      <div id="pfFatigue"></div>
+    </div>
+    <div class="panel pf-card">
+      <div class="pf-cardtitle">내 강점과 취약점을<br>분석해 보세요</div>
+      <div id="pfRadar"></div>
+    </div>
+    <div class="panel pf-card">
+      <div class="pf-cardtitle">운동하며 놓치고 있는<br>부위를 분석해 봤어요</div>
+      <div id="pfBalance"></div>
+    </div>
+    <div class="panel pf-card">
+      <div class="pf-cardtitle">이번 주 부위별 운동량은<br>지난주보다 늘었을까?</div>
+      <div id="pfWeekCmp"></div>
+    </div>
+    <div class="panel">
+      <div class="subhead"><span>📊 최근 8주 볼륨</span><span class="quiet" id="streakText"></span></div>
+      <div id="weeklyChart"></div>
+    </div>
+    <div class="panel">
+      <div class="subhead"><span>부위별 세트 분포</span><span class="quiet">최근 4주</span></div>
+      <div id="muscleDist"></div>
+    </div>
+    <button class="pf-equiprow" type="button" data-act="tab" data-tab="history">
+      <span class="pf-equipmeta"><span class="pf-equipval">날짜별 운동 기록 보기</span></span>
+      <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg>
+    </button>
+  </section>
+
   <section class="view" id="viewRoutines" hidden>
+    <div class="pf-head"><h2 class="pf-title">루틴</h2><button type="button" class="settings-gear pf-gear" data-act="tab" data-tab="settings" aria-label="설정 열기" title="설정" aria-pressed="false"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3.2"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg></button></div>
     <div class="panel goalpanel" id="goalPanel">
       <button class="goal-head" type="button" id="goalToggle" data-act="toggleGoal" aria-expanded="true">
         <span class="goal-title">🎯 맞춤 설계</span>
@@ -156,6 +212,7 @@
   </section>
 
   <section class="view" id="viewLibrary" hidden>
+    <div class="pf-head"><h2 class="pf-title">도감</h2><button type="button" class="settings-gear pf-gear" data-act="tab" data-tab="settings" aria-label="설정 열기" title="설정" aria-pressed="false"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3.2"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg></button></div>
     <div class="panel exclpanel" id="exclPanel">
       <div class="excl-top">
         <span class="excl-title"><svg class="ic" viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M5.6 5.6l12.8 12.8"/></svg> 제외 운동</span>
@@ -211,6 +268,12 @@
   </section>
 
   <section class="view" id="viewHistory" hidden>
+    <div class="pf-head"><h2 class="pf-title">프로필</h2><button type="button" class="settings-gear pf-gear" data-act="tab" data-tab="settings" aria-label="설정 열기" title="설정" aria-pressed="false"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3.2"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg></button></div>
+    <div class="pf-subtabs" role="tablist" aria-label="프로필">
+      <span class="pf-subtab on" role="tab" aria-selected="true">기록</span>
+      <button class="pf-subtab" type="button" role="tab" aria-selected="false" data-act="tab" data-tab="analysis">활동</button>
+    </div>
+    <div class="pf-totalrow"><span id="pfLevel">화이트 1</span><span id="pfTotalDays">총 0일 운동 완료</span></div>
     <div class="stats" id="histStats">
       <div class="stat"><b id="statWeek">0회</b><span>이번 주 운동</span></div>
       <div class="stat"><b id="statSets">0</b><span>누적 세트</span></div>
@@ -220,16 +283,28 @@
       <div class="subhead"><span>이번 주</span><span class="quiet" id="weekRange"></span></div>
       <div class="weekstrip" id="weekStrip"></div>
     </div>
-    <div class="panel">
-      <div class="subhead"><span>📊 최근 8주 볼륨</span><span class="quiet" id="streakText"></span></div>
-      <div id="weeklyChart"></div>
-    </div>
-    <div class="panel">
-      <div class="subhead"><span>부위별 세트 분포</span><span class="quiet">최근 4주</span></div>
-      <div id="muscleDist"></div>
-    </div>
     <div class="panel"><div class="subhead"><span>🗓 월간 캘린더</span><span class="quiet" id="calTitle"></span></div><div id="calBody"></div><p class="hint" id="calDayInfo"></p></div>
-    <div class="panel"><div class="subhead"><span>⚖️ 체중 · 체성분</span><span class="quiet" id="bodySummary"></span></div><div id="bodyBody"></div></div>
+    <div class="panel pf-addcard">
+      <div class="pf-addicon"><svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 9.5 5 4h14l2 5.5V19a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1Z"/><path d="M3 13h5l1.5 2h5L16 13h5"/></svg></div>
+      <div class="pf-cardtitle">운동 기록 추가</div>
+      <p class="hint pf-addhint">이전에 했던 운동을 기록하고,<br>앞으로의 운동은 JaeyunWorkout과 함께 해요!</p>
+      <button class="btn primary pf-addbtn" type="button" data-act="tab" data-tab="today">추가하기</button>
+    </div>
+    <button class="pf-equiprow" type="button" data-act="tab" data-tab="routines">
+      <span class="pf-equipmeta"><span class="pf-equipval">운동 일정 변경</span></span>
+      <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg>
+    </button>
+    <div class="pf-quick">
+      <button class="pf-quickcard pf-weightcard" type="button" data-act="pfGotoBody">
+        <span class="pf-pulse"><svg viewBox="0 0 24 24" width="34" height="34" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 12h4l2.5-7 4 14 2.5-7H22"/></svg></span>
+        <span class="pf-weighttext" id="pfWeightText">오늘 몸무게를<br>입력하세요!</span>
+      </button>
+      <button class="pf-quickcard pf-weightcard" type="button" data-act="tab" data-tab="analysis">
+        <span class="pf-weighttext">내 운동 균형을<br>측정해보세요</span>
+        <span class="pf-ring" aria-hidden="true"></span>
+      </button>
+    </div>
+    <div class="panel" id="bodyPanel"><div class="subhead"><span>⚖️ 체중 · 체성분</span><span class="quiet" id="bodySummary"></span></div><div id="bodyBody"></div></div>
     <div class="sec-head"><h2>최고 기록</h2></div>
     <div class="prlist" id="prList"></div>
     <div class="sec-head"><h2>운동 기록</h2></div>
@@ -237,6 +312,7 @@
   </section>
 
   <section class="view" id="viewCoach" hidden>
+    <div class="pf-head"><h2 class="pf-title">코치</h2><button type="button" class="settings-gear pf-gear" data-act="tab" data-tab="settings" aria-label="설정 열기" title="설정" aria-pressed="false"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3.2"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg></button></div>
     <div class="panel coachchat">
       <div id="coachMsgs" class="coach-msgs" aria-live="polite"></div>
       <p class="hint msg-err" id="coachError" hidden></p>
@@ -248,6 +324,7 @@
   </section>
 
   <section class="view" id="viewSettings" hidden>
+    <div class="pf-head"><h2 class="pf-title">설정</h2><button type="button" class="settings-gear pf-gear" data-act="tab" data-tab="settings" aria-label="설정 열기" title="설정" aria-pressed="false"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3.2"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg></button></div>
     <div class="sec-head"><h2><svg class="ic" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 10h-1.26A8 8 0 1 0 9 20h9a5 5 0 0 0 0-10z"/></svg>동기화</h2></div>
     <div class="panel syncpanel" id="syncPanel">
       <div class="sync-status-box">
@@ -334,7 +411,7 @@
           <span class="setting-label">사이드바 접기 사용</span>
           <button type="button" id="sidebarCollapseToggle" class="switch on" role="switch" aria-checked="true" data-act="sidebar-collapse-toggle" aria-label="사이드바 접기 사용"><span class="switch-knob" aria-hidden="true"></span></button>
         </div>
-        <span class="hint">켜면 PC에서는 접기 버튼으로 사이드바를 접고, 모바일에서는 메뉴 버튼으로 왼쪽 메뉴 서랍을 열어요. 끄면 PC 사이드바가 고정 표시되고, 모바일에서는 서랍 대신 상단 탭바로 돌아가요.</span>
+        <span class="hint">켜면 PC에서는 접기 버튼으로 사이드바를 접고, 모바일에서는 메뉴 버튼으로 왼쪽 메뉴 서랍을 열어요. 끄면 PC 사이드바가 고정 표시되고, 모바일에서는 서랍 없이 하단 탭바로만 이동해요.</span>
       </div>
     </div>
 
@@ -369,6 +446,12 @@
     </div>
   </section>
   </main>
+  <nav class="pf-bottombar" role="tablist" aria-label="주요 메뉴">
+      <button class="pf-btab on" type="button" id="sbTabToday" role="tab" aria-selected="true" data-act="tab" data-tab="today"><svg viewBox="0 0 24 24" width="23" height="23" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6.5 6.5v11M3.5 9v6M17.5 6.5v11M20.5 9v6M6.5 12h11"/></svg><span>운동</span></button>
+      <button class="pf-btab" type="button" id="sbTabAnalysis" role="tab" aria-selected="false" data-act="tab" data-tab="analysis"><svg viewBox="0 0 24 24" width="23" height="23" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20V10M10 20V4M16 20v-8M22 20H2"/></svg><span>분석</span></button>
+      <button class="pf-btab" type="button" id="sbTabHistory" role="tab" aria-selected="false" data-act="tab" data-tab="history"><svg viewBox="0 0 24 24" width="23" height="23" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 3.6-6 8-6s8 2 8 6"/></svg><span>프로필</span></button>
+      <button class="pf-btab" type="button" id="sbTabCoach" role="tab" aria-selected="false" data-act="tab" data-tab="coach"><svg viewBox="0 0 24 24" width="23" height="23" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12a8 8 0 0 1-8 8H4l2-3a8 8 0 1 1 15-5Z"/><path d="M8.5 11h.01M12 11h.01M15.5 11h.01"/></svg><span>코치</span></button>
+  </nav>
 </div>
 
 <div class="restbar" id="restBar" hidden>
@@ -472,7 +555,7 @@
 </div>
 
 <noscript><p style="padding:24px;color:#eef2f7;background:#090c10">JaeyunWorkout는 JavaScript가 필요해요. 브라우저에서 JavaScript를 켜 주세요.</p></noscript>
-<script src="./core.js?v=23"></script>
-<script src="./app.js?v=23"></script>
+<script src="./core.js?v=24"></script>
+<script src="./app.js?v=24"></script>
 </body>
 </html>
