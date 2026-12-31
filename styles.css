@@ -935,6 +935,7 @@
    * 커뮤니티·광고·프리미엄 요소 없음. */
   .pf-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 4px 2px 0; }
   .pf-title { margin: 0; font-size: 26px; font-weight: 800; letter-spacing: -0.03em; }
+  .pf-recordlabel { font-size: 15px; font-weight: 800; padding: 2px 2px 0; }
   .pf-gear { display: inline-flex !important; }
   .pf-planlabel { font-size: 17px; font-weight: 800; letter-spacing: -0.02em; padding: 2px 2px 0; }
   .pf-plancard { border-radius: 22px; padding: 16px 14px; gap: 12px; }
