@@ -4,7 +4,7 @@
  * app.js보다 먼저 실행된다. */
 'use strict';
 
-var TABS = ['today', 'routines', 'library', 'history', 'coach', 'settings'];
+var TABS = ['today', 'analysis', 'routines', 'library', 'history', 'coach', 'settings'];
 var MUSCLES = ['전체', '가슴', '등', '어깨', '팔', '하체', '코어', '전신'];
 var EQUIPS = ['전체', '맨몸', '덤벨', '치닝디핑', '악력기', '바벨', '벤치', '풀업바', '밴드', '케틀벨'];
 var REST_OPTS = [30, 45, 60, 75, 90, 120];

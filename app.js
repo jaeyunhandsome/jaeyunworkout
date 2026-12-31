@@ -34,7 +34,8 @@ var state = {
   calDay: null,
   logEdit: null,
   undoLog: null,
-  histEx: null
+  histEx: null,
+  pfMetric: 'sets'
 };
 
 /* ☁ 동기화 상태 (JaeyunAI·JaeyunStudy와 같은 구조) */
@@ -322,10 +323,17 @@ function setTab(t) {
     gear.classList.toggle('on', t === 'settings');
     gear.setAttribute('aria-pressed', t === 'settings' ? 'true' : 'false');
   });
+  /* 하단 탭바: 루틴·도감은 운동 홈의 하위 화면으로 표시 */
+  var pfMap = { routines: 'today', library: 'today' };
+  if (pfMap[t]) {
+    var pb = el('sbTab' + cap(pfMap[t]));
+    if (pb) { pb.classList.add('on'); pb.setAttribute('aria-selected', 'true'); }
+  }
   closeDrawer();
   if (t === 'today') renderToday();
   else if (t === 'routines') renderRoutines();
   else if (t === 'library') renderLibrary();
+  else if (t === 'analysis') renderAnalysisView();
   else if (t === 'history') renderHistory();
   else if (t === 'coach') renderCoach();
   else if (t === 'settings') renderSettings();
@@ -1152,6 +1160,7 @@ function previewCardHTML(it) {
 }
 function renderToday() {
   renderEquipNotes();
+  renderPfHome();
   renderRecovery();
   renderTodayBanner();
   renderWarmupBox();
@@ -1478,6 +1487,19 @@ function renderHistory() {
   el('statWeek').textContent = weekLogs.length + '회';
   el('statSets').textContent = comma(totalSets);
   el('statVol').textContent = comma(totalVol) + 'kg';
+  var pfDays = {};
+  logs.forEach(function (l) { pfDays[dateKey(new Date(l.ts))] = 1; });
+  var pfDayCount = Object.keys(pfDays).length;
+  var pfTd = el('pfTotalDays');
+  if (pfTd) pfTd.textContent = '총 ' + pfDayCount + '일 운동 완료';
+  var pfLv = el('pfLevel');
+  if (pfLv) pfLv.textContent = '화이트 ' + (1 + Math.floor(pfDayCount / 30));
+  var pfWt = el('pfWeightText');
+  if (pfWt) {
+    var pfBody = (state.body || []);
+    var pfLatest = pfBody[pfBody.length - 1];
+    pfWt.innerHTML = pfLatest ? ('최근 몸무게<br>' + pfLatest.kg + 'kg') : '오늘 몸무게를<br>입력하세요!';
+  }
 
   var sun = new Date(mondayTs + 6 * 86400000);
   el('weekRange').textContent = (monday.getMonth() + 1) + '/' + monday.getDate() + ' – ' + (sun.getMonth() + 1) + '/' + sun.getDate();
@@ -1560,6 +1582,7 @@ function renderAll() {
   renderRoutines();
   renderLibrary();
   renderHistory();
+  renderAnalysisView();
   renderExcluded();
   updateRestUI();
 }
@@ -1642,6 +1665,199 @@ function renderAnalysis(logs) {
           + '</div>';
       });
       dist.innerHTML = dh;
+    }
+  }
+}
+
+
+/* ============================================================ 플랜핏 스타일 홈 · 분석 (v24)
+ * 기존 logs·루틴 파생 계산만으로 표시한다. 새 저장 키 없음. 커뮤니티·광고·프리미엄 없음. */
+function pfKcalFromSets(sets) { return Math.round((Number(sets) || 0) * 15.5); }
+function renderPfHome() {
+  var musBox = el('pfMuscles'), statBox = el('pfStats');
+  if (!musBox || !statBox) return;
+  var muscles = [], exCount = 0, setCount = 0;
+  if (state.session) {
+    state.session.exercises.forEach(function (en) {
+      exCount++; setCount += (en.sets || []).length;
+      if (en.muscle && muscles.indexOf(en.muscle) < 0) muscles.push(en.muscle);
+    });
+  } else {
+    var r = previewRoutine();
+    var t = routineTotals(r);
+    exCount = t.items.length; setCount = t.sets;
+    t.items.forEach(function (it) {
+      var ex = exById(it.ex);
+      if (ex && muscles.indexOf(ex.muscle) < 0) muscles.push(ex.muscle);
+    });
+  }
+  var planLabel = el('pfPlanLabel');
+  if (planLabel) planLabel.textContent = state.session ? '운동 중' : '오늘 플랜';
+  musBox.innerHTML = muscles.length ? muscles.map(function (m) {
+    return '<span class="pf-muscle"><i style="background:' + muscleColor(m) + '"></i>' + esc(m) + '</span>';
+  }).join('') : '<span class="quiet">루틴을 만들면 오늘 부위가 여기에 나와요.</span>';
+  var mins = estMinutesFromSets(setCount);
+  statBox.innerHTML =
+    '<div class="pf-stat"><svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6.5 6.5v11M3.5 9v6M17.5 6.5v11M20.5 9v6M6.5 12h11"/></svg><span>' + exCount + '개의 운동</span></div>'
+    + '<div class="pf-stat"><svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l2.5 2.5M9 2h6"/></svg><span>' + setCount + '세트 · 약 ' + mins + '분</span></div>'
+    + '<div class="pf-stat"><svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3c1 3-2 4.5-2 7a4 4 0 0 0 8 0c0-1.5-.5-2.5-1.5-4C15 7.5 14 8 13.5 8 14.5 6 13.5 4 12 3Z"/><path d="M6.5 13.5A6 6 0 1 0 17.5 13.5"/></svg><span>약 ' + pfKcalFromSets(setCount) + ' kcal</span></div>';
+}
+function pfRadarSVG(rows, maxVal, suffix) {
+  /* rows: [{label, value}] 6~7축 레이더. 값은 maxVal 기준 0~1로 정규화 */
+  var n = rows.length, cx = 110, cy = 100, R = 68;
+  function pt(i, frac) {
+    var ang = -Math.PI / 2 + i * 2 * Math.PI / n;
+    return (cx + R * frac * Math.cos(ang)).toFixed(1) + ',' + (cy + R * frac * Math.sin(ang)).toFixed(1);
+  }
+  var h = '<svg class="pf-radar" viewBox="0 0 220 200" role="img" aria-label="부위별 레이더 그래프">';
+  [1, 0.66, 0.33].forEach(function (f) {
+    h += '<polygon points="' + rows.map(function (_, i) { return pt(i, f); }).join(' ') + '" fill="none" stroke="#1e2633" stroke-width="1"/>';
+  });
+  rows.forEach(function (_, i) {
+    var p = pt(i, 1).split(',');
+    h += '<line x1="' + cx + '" y1="' + cy + '" x2="' + p[0] + '" y2="' + p[1] + '" stroke="#1e2633" stroke-width="1"/>';
+  });
+  h += '<polygon points="' + rows.map(function (r, i) {
+    return pt(i, maxVal ? Math.max(0.04, Math.min(1, r.value / maxVal)) : 0.04);
+  }).join(' ') + '" fill="rgba(167,139,250,.28)" stroke="#a78bfa" stroke-width="2" stroke-linejoin="round"/>';
+  rows.forEach(function (r, i) {
+    var ang = -Math.PI / 2 + i * 2 * Math.PI / n;
+    var lx = cx + (R + 16) * Math.cos(ang), ly = cy + (R + 13) * Math.sin(ang);
+    h += '<text x="' + lx.toFixed(1) + '" y="' + ly.toFixed(1) + '" text-anchor="middle" class="pf-radar-label">' + esc(r.label) + '</text>'
+      + '<text x="' + lx.toFixed(1) + '" y="' + (ly + 12).toFixed(1) + '" text-anchor="middle" class="pf-radar-val">' + esc(String(r.value)) + suffix + '</text>';
+  });
+  return h + '</svg>';
+}
+function renderAnalysisView() {
+  var logs = getLogs();
+  renderAnalysis(logs);
+  /* 최근 7일 */
+  var metric = state.pfMetric || 'sets';
+  document.querySelectorAll('.pf-segbtn').forEach(function (b) {
+    var on = b.getAttribute('data-v') === metric;
+    b.classList.toggle('on', on);
+    b.setAttribute('aria-pressed', on ? 'true' : 'false');
+  });
+  var today = new Date(); today = new Date(today.getFullYear(), today.getMonth(), today.getDate());
+  var days = [];
+  for (var d = 6; d >= 0; d--) {
+    var dt = new Date(today.getTime() - d * 86400000);
+    days.push({ key: dateKey(dt), label: (dt.getMonth() + 1) + '/' + dt.getDate(), vol: 0, sets: 0, mins: 0, count: 0 });
+  }
+  var byKey = {};
+  days.forEach(function (x) { byKey[x.key] = x; });
+  logs.forEach(function (l) {
+    var x = byKey[dateKey(new Date(l.ts))];
+    if (!x) return;
+    x.vol += l.vol || 0; x.sets += l.sets || 0; x.mins += Math.round((l.dur || 0) / 60); x.count++;
+  });
+  var range = el('pf7Range');
+  if (range) range.textContent = days[0].label + ' – ' + days[6].label;
+  var chart = el('pf7Chart');
+  if (chart) {
+    if (!days.some(function (x) { return x.count > 0; })) {
+      chart.innerHTML = '<p class="empty">최근 7일 내 기록이 없습니다.<br>운동 후 성장을 확인하세요!</p>';
+    } else {
+      var vals = days.map(function (x) { return metric === 'vol' ? x.vol : metric === 'mins' ? x.mins : pfKcalFromSets(x.sets); });
+      var max = Math.max.apply(null, vals.concat([1]));
+      var unit = metric === 'vol' ? 'kg' : metric === 'mins' ? '분' : 'kcal';
+      var h = '<div class="pf7chart" role="img" aria-label="최근 7일 ' + unit + ' 그래프">';
+      days.forEach(function (x, i) {
+        var pct = vals[i] ? Math.max(4, Math.round(vals[i] / max * 100)) : 2;
+        h += '<div class="barcol' + (i === 6 ? ' cur' : '') + '" title="' + x.label + ' · ' + comma(vals[i]) + unit + ' · ' + x.sets + '세트">'
+          + '<span class="barval">' + (vals[i] ? comma(vals[i]) : '') + '</span>'
+          + '<span class="barwrap pf7wrap"><i style="height:' + pct + '%"></i></span>'
+          + '<span class="barlabel">' + x.label + '</span></div>';
+      });
+      chart.innerHTML = h + '</div><p class="hint">막대 위 숫자는 그날 ' + (metric === 'sets' ? '추정 칼로리(kcal, 세트 기준)' : unit) + '예요.</p>';
+    }
+  }
+  /* 근육 피로도 = 회복률의 반대 */
+  var fat = el('pfFatigue');
+  if (fat) {
+    var rows = JWStats.recovery(logs, Date.now());
+    if (!rows.some(function (r) { return r.status !== 'none'; })) {
+      fat.innerHTML = '<p class="empty">아직 운동 기록이 없어요. 운동을 완료하면 부위별 피로도가 여기에 표시돼요.</p>';
+    } else {
+      var fh = '<div class="pf-bodyrow">';
+      rows.forEach(function (r) {
+        var fatigue = r.status === 'none' ? 0 : 100 - r.pct;
+        fh += '<span class="pf-muscle pf-fatigue"><i style="background:' + muscleColor(r.muscle) + ';opacity:' + (r.status === 'none' ? '0.25' : String(0.35 + fatigue / 160)) + '"></i>'
+          + esc(r.muscle) + '<em>' + (r.status === 'none' ? '기록 없음' : '피로도 ' + fatigue + '%') + '</em></span>';
+      });
+      fh += '</div>';
+      rows.filter(function (r) { return r.status === 'recovering'; }).forEach(function (r) {
+        fh += '<div class="recrow"><span class="mdot" style="background:' + muscleColor(r.muscle) + '"></span>'
+          + '<span class="recname">' + esc(r.muscle) + '</span>'
+          + '<span class="recbar"><i style="width:' + (100 - r.pct) + '%;background:' + muscleColor(r.muscle) + '"></i></span>'
+          + '<span class="recpct">' + (100 - r.pct) + '%</span>'
+          + '<span class="recmeta">회복까지 약 ' + r.remainHours + '시간</span></div>';
+      });
+      fat.innerHTML = fh + '<p class="hint">피로도는 마지막 운동 세트 수와 지난 시간으로 추정한 값이에요. 0%에 가까울수록 회복된 상태예요.</p>';
+    }
+  }
+  /* 강점·취약점 + 균형: 최근 4주 부위별 세트 */
+  var dist = JWStats.muscleDistribution(logs, Date.now() - 28 * 86400000);
+  var perMuscle = {};
+  dist.rows.forEach(function (r) { perMuscle[r.muscle] = r.sets; });
+  var radarRows = JWStats.MUSCLE_LIST.map(function (m) { return { label: m, value: perMuscle[m] || 0 }; });
+  var radarMax = Math.max.apply(null, radarRows.map(function (r) { return r.value; }).concat([1]));
+  var radar = el('pfRadar');
+  if (radar) {
+    if (!dist.total) radar.innerHTML = '<p class="empty">최근 4주 기록이 없어요. 운동을 쌓으면 부위별 강점·취약점이 그려져요.</p>';
+    else {
+      var sorted = radarRows.slice().sort(function (x, y) { return y.value - x.value; });
+      radar.innerHTML = pfRadarSVG(radarRows, radarMax, '세트')
+        + '<p class="hint">최근 4주 기준 · 가장 많이 한 부위는 <b>' + esc(sorted[0].label) + '</b>(' + sorted[0].value + '세트), '
+        + '가장 적은 부위는 <b>' + esc(sorted[sorted.length - 1].label) + '</b>(' + sorted[sorted.length - 1].value + '세트)예요.</p>';
+    }
+  }
+  var bal = el('pfBalance');
+  if (bal) {
+    if (!dist.total) bal.innerHTML = '<p class="empty">최근 4주 기록이 없어요.</p>';
+    else {
+      var pctRows = JWStats.MUSCLE_LIST.map(function (m) {
+        return { label: m, value: Math.round((perMuscle[m] || 0) / dist.total * 100) };
+      });
+      var pctMax = Math.max.apply(null, pctRows.map(function (r) { return r.value; }).concat([1]));
+      var missing = pctRows.filter(function (r) { return r.value === 0; }).map(function (r) { return r.label; });
+      bal.innerHTML = pfRadarSVG(pctRows, pctMax, '%')
+        + '<p class="hint">' + (missing.length
+          ? '최근 4주 동안 <b>' + esc(missing.join(' · ')) + '</b> 부위는 한 번도 안 했어요. 다음 루틴에 넣어 보세요.'
+          : '모든 부위를 골고루 하고 있어요. 지금 균형을 유지해 보세요.') + '</p>';
+    }
+  }
+  /* 이번 주 vs 지난주 부위별 세트 */
+  var cmp = el('pfWeekCmp');
+  if (cmp) {
+    var monday = weekStart(new Date()).getTime();
+    function setsIn(from, to) {
+      var per = {};
+      logs.forEach(function (l) {
+        if (l.ts < from || l.ts >= to) return;
+        (l.ex || []).forEach(function (en) {
+          if (JWStats.MUSCLE_LIST.indexOf(en.muscle) < 0) return;
+          per[en.muscle] = (per[en.muscle] || 0) + (en.sets || []).length;
+        });
+      });
+      return per;
+    }
+    var cur = setsIn(monday, monday + 7 * 86400000);
+    var prev = setsIn(monday - 7 * 86400000, monday);
+    var anyCmp = JWStats.MUSCLE_LIST.some(function (m) { return cur[m] || prev[m]; });
+    if (!anyCmp) cmp.innerHTML = '<p class="empty">이번 주와 지난주 기록이 없어요.</p>';
+    else {
+      var cmax = 1;
+      JWStats.MUSCLE_LIST.forEach(function (m) { cmax = Math.max(cmax, cur[m] || 0, prev[m] || 0); });
+      var ch = '<div class="pf-cmpchart" role="img" aria-label="이번 주와 지난주 부위별 세트 비교">';
+      JWStats.MUSCLE_LIST.forEach(function (m) {
+        ch += '<div class="pf-cmpcol"><span class="pf-cmpbars">'
+          + '<i class="prev" style="height:' + Math.max(2, Math.round((prev[m] || 0) / cmax * 100)) + '%" title="지난주 ' + (prev[m] || 0) + '세트"></i>'
+          + '<i class="cur" style="height:' + Math.max(2, Math.round((cur[m] || 0) / cmax * 100)) + '%" title="이번 주 ' + (cur[m] || 0) + '세트"></i></span>'
+          + '<span class="barlabel">' + esc(m) + '</span>'
+          + '<span class="pf-cmpval">' + (prev[m] || 0) + '→' + (cur[m] || 0) + '</span></div>';
+      });
+      cmp.innerHTML = ch + '</div><p class="hint"><span class="pf-legend prev"></span>지난주 <span class="pf-legend cur"></span>이번 주 · 숫자는 부위별 세트 수예요.</p>';
     }
   }
 }
@@ -2060,6 +2276,11 @@ function onDocClick(e) {
   var i = parseInt(actEl.getAttribute('data-i'), 10);
   switch (act) {
     case 'tab': setTab(actEl.getAttribute('data-tab')); break;
+    case 'pfMetric': state.pfMetric = actEl.getAttribute('data-v') || 'sets'; renderAnalysisView(); break;
+    case 'pfGotoBody':
+      try { el('bodyPanel').scrollIntoView({ behavior: 'smooth', block: 'start' }); } catch (e) {}
+      setTimeout(function () { var bi = el('bodyKg'); if (bi) bi.focus(); }, 350);
+      break;
     case 'pickRoutine': pickRoutine(actEl.getAttribute('data-id')); break;
     case 'toggleSet': toggleSet(exId, i); break;
     case 'tip': toggleTip(exId); break;
@@ -2534,6 +2755,8 @@ function renderEquipNotes() {
     EQUIP_DEFS.forEach(function (d) { if (eq[d.key].owned) parts.push(equipmentItemText(d, eq[d.key])); });
     brand.textContent = parts.length ? parts.join(' · ') : '맨몸 홈트';
   }
+  var pfEq = el('pfEquipVal');
+  if (pfEq) pfEq.textContent = summary || '내 장비';
   var info = el('appInfoEquip');
   if (info) {
     var visible = allExercises().filter(function (ex) { return exerciseAvailable(ex); }).length;
