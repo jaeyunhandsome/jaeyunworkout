@@ -183,7 +183,7 @@
   .btn-short { display: none; }
   @media (max-width: 480px) {
     .exfoot-row .mini { font-size: 12px; }
-    .exfoot-row .mini.iconbtn { flex-basis: 40px; }
+    .exfoot-row .mini.iconbtn { flex-basis: 44px; }
     .exfoot-row .btn-full { display: none; }
     .exfoot-row .btn-short { display: inline; }
   }
@@ -690,26 +690,10 @@
   .top .tab-settings { margin-top: auto; }
   .top .sb-foot { margin-top: 8px; }
 
-  /* 모바일 + 사이드바 접기 끔: 서랍 대신 상단 탭바 */
+  /* 모바일 + 사이드바 접기 끔: 서랍 버튼 숨김, 이동은 하단 탭바 사용 (.top 숨김은 하단 탭바 미디어 쿼리에서) */
   @media (max-width: 899.98px) {
     body.sidebar-collapse-off #drawerOpenBtn,
     body.sidebar-collapse-off .drawer-scrim { display: none !important; }
-    body.sidebar-collapse-off .top {
-      position: static; transform: none; width: auto; z-index: auto;
-      background: rgba(9, 12, 16, .96);
-      border-right: 0; border-bottom: 1px solid var(--line);
-      padding: 0 8px; overflow: visible; box-shadow: none;
-    }
-    body.sidebar-collapse-off .top .brand,
-    body.sidebar-collapse-off .top .sb-foot,
-    body.sidebar-collapse-off .top .tab-settings { display: none !important; }
-    body.sidebar-collapse-off .top .tabbar { flex-direction: row; gap: 2px; }
-    body.sidebar-collapse-off .top .tab {
-      flex: 1 1 0; justify-content: center; padding: 0 2px;
-      font-size: 13.5px; text-align: center;
-    }
-    body.sidebar-collapse-off .t-full { display: none; }
-    body.sidebar-collapse-off .t-short { display: inline; }
   }
 
   /* ============================================================ PC (≥900px): 사이드바 + 다단 그리드 */
@@ -968,15 +952,15 @@
   .pf-card { border-radius: 22px; padding: 18px 14px; }
   .pf-cardtitle { font-size: 19px; font-weight: 800; letter-spacing: -0.02em; line-height: 1.35; text-align: center; }
   .pf-seg { display: grid; grid-template-columns: repeat(3, 1fr); gap: 4px; background: var(--panel); border: 1px solid var(--line); border-radius: 999px; padding: 4px; }
-  .pf-segbtn { appearance: none; border: 0; background: transparent; color: var(--quiet); font: inherit; font-size: 13px; font-weight: 700; min-height: 38px; border-radius: 999px; cursor: pointer; }
+  .pf-segbtn { appearance: none; border: 0; background: transparent; color: var(--quiet); font: inherit; font-size: 13px; font-weight: 700; min-height: 44px; border-radius: 999px; cursor: pointer; }
   .pf-segbtn.on { background: var(--text); color: var(--ground); }
   .pf7chart { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 6px; align-items: end; padding-top: 4px; }
   .pf7wrap { height: 120px; }
   .pf-bodyrow { display: flex; flex-wrap: wrap; gap: 10px 12px; justify-content: center; padding: 4px 0; }
   .pf-fatigue em { font-style: normal; font-size: 11px; color: var(--quiet); font-weight: 600; }
   .pf-radar { display: block; width: min(300px, 100%); height: auto; margin: 0 auto; }
-  .pf-radar-label { fill: var(--text); font-size: 11px; font-weight: 700; }
-  .pf-radar-val { fill: var(--purple); font-size: 10px; font-weight: 700; }
+  .pf-radar-label { fill: var(--text); font-size: 12px; font-weight: 700; }
+  .pf-radar-val { fill: var(--purple); font-size: 11px; font-weight: 700; }
   .pf-cmpchart { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 6px; align-items: end; }
   .pf-cmpcol { display: flex; flex-direction: column; align-items: center; gap: 4px; min-width: 0; }
   .pf-cmpbars { display: flex; align-items: flex-end; gap: 3px; height: 110px; width: 100%; justify-content: center; }
