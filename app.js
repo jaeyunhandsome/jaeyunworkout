@@ -328,6 +328,8 @@ function setTab(t) {
   if (pfMap[t]) {
     var pb = el('sbTab' + cap(pfMap[t]));
     if (pb) { pb.classList.add('on'); pb.setAttribute('aria-selected', 'true'); }
+    var tb = el('tab' + cap(pfMap[t]));
+    if (tb) { tb.classList.add('on'); tb.setAttribute('aria-selected', 'true'); }
   }
   closeDrawer();
   if (t === 'today') renderToday();
