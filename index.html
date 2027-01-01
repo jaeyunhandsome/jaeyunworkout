@@ -14,7 +14,8 @@
 <link rel="icon" href="./favicon-32.png" sizes="32x32" type="image/png">
 <link rel="apple-touch-icon" href="./apple-touch-icon.png">
 <link rel="manifest" href="./manifest.webmanifest">
-<link rel="stylesheet" href="./styles.css?v=27">
+<link rel="stylesheet" href="./styles.css?v=28">
+<style>/* 모바일 하단 탭바: 아이콘 없이 라벨만, 터치 높이 유지 */.pf-btab{justify-content:center;gap:0;font-size:14px;min-height:52px;padding:6px 2px}.pf-btab.on{color:var(--purple)}</style>
 </head>
 <body>
 <a class="skip-link" href="#main">본문으로 건너뛰기</a>
@@ -442,10 +443,10 @@
   </section>
   </main>
   <nav class="pf-bottombar" role="tablist" aria-label="주요 메뉴">
-      <button class="pf-btab on" type="button" id="sbTabToday" role="tab" aria-selected="true" data-act="tab" data-tab="today"><svg viewBox="0 0 24 24" width="23" height="23" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6.5 6.5v11M3.5 9v6M17.5 6.5v11M20.5 9v6M6.5 12h11"/></svg><span>운동</span></button>
-      <button class="pf-btab" type="button" id="sbTabAnalysis" role="tab" aria-selected="false" data-act="tab" data-tab="analysis"><svg viewBox="0 0 24 24" width="23" height="23" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20V10M10 20V4M16 20v-8M22 20H2"/></svg><span>분석</span></button>
-      <button class="pf-btab" type="button" id="sbTabHistory" role="tab" aria-selected="false" data-act="tab" data-tab="history"><svg viewBox="0 0 24 24" width="23" height="23" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 3.6-6 8-6s8 2 8 6"/></svg><span>프로필</span></button>
-      <button class="pf-btab" type="button" id="sbTabCoach" role="tab" aria-selected="false" data-act="tab" data-tab="coach"><svg viewBox="0 0 24 24" width="23" height="23" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12a8 8 0 0 1-8 8H4l2-3a8 8 0 1 1 15-5Z"/><path d="M8.5 11h.01M12 11h.01M15.5 11h.01"/></svg><span>코치</span></button>
+      <button class="pf-btab on" type="button" id="sbTabToday" role="tab" aria-selected="true" data-act="tab" data-tab="today"><span>운동</span></button>
+      <button class="pf-btab" type="button" id="sbTabAnalysis" role="tab" aria-selected="false" data-act="tab" data-tab="analysis"><span>분석</span></button>
+      <button class="pf-btab" type="button" id="sbTabHistory" role="tab" aria-selected="false" data-act="tab" data-tab="history"><span>프로필</span></button>
+      <button class="pf-btab" type="button" id="sbTabCoach" role="tab" aria-selected="false" data-act="tab" data-tab="coach"><span>코치</span></button>
   </nav>
 </div>
 
@@ -550,7 +551,7 @@
 </div>
 
 <noscript><p style="padding:24px;color:#eef2f7;background:#090c10">JaeyunWorkout는 JavaScript가 필요해요. 브라우저에서 JavaScript를 켜 주세요.</p></noscript>
-<script src="./core.js?v=27"></script>
-<script src="./app.js?v=27"></script>
+<script src="./core.js?v=28"></script>
+<script src="./app.js?v=28"></script>
 </body>
 </html>
