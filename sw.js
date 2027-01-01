@@ -1,13 +1,13 @@
-/* JaeyunWorkout sw.js — network-first 정적 앱 셸 캐시 (jaeyunworkout-v28).
+/* JaeyunWorkout sw.js — network-first 정적 앱 셸 캐시 (jaeyunworkout-v29).
  * Firebase Auth / Firestore 요청(googleapis.com · gstatic.com · identitytoolkit · firebaseapp.com)은
  * 절대 가로채거나 캐시하지 않는다. POST 등 비-GET 요청과 외부 출처 요청도 건드리지 않는다. */
-const CACHE = 'jaeyunworkout-v28';
+const CACHE = 'jaeyunworkout-v29';
 const ASSETS = [
   './',
   './index.html',
-  './styles.css?v=28',
-  './core.js?v=28',
-  './app.js?v=28',
+  './styles.css?v=29',
+  './core.js?v=29',
+  './app.js?v=29',
   './manifest.webmanifest',
   './icon.svg',
   './favicon-32.png',

@@ -598,7 +598,7 @@
   .sb-sync-meta { flex: 1 1 auto; min-width: 0; display: flex; flex-direction: column; gap: 1px; }
   .sb-sync-label { font-size: 12px; font-weight: 700; line-height: 1.35; white-space: normal; word-break: keep-all; overflow-wrap: anywhere; display: flex; align-items: center; gap: 5px; }
   .sb-sync-label .ic { color: var(--purple); }
-  .sb-sync-sub { font-size: 11px; color: var(--quiet); line-height: 1.35; white-space: normal; word-break: keep-all; overflow-wrap: break-word; }
+  .sb-sync-sub { font-size: 11px; color: var(--quiet); line-height: 1.35; white-space: pre-line; word-break: keep-all; overflow-wrap: break-word; }
   /* 톱니바퀴는 카드 안 오른쪽에 겹쳐 배치 — 카드 너비가 탭 행과 같아진다 */
   .sb-foot .settings-gear {
     position: absolute; right: 4px; top: 50%; transform: translateY(-50%); margin: 0; z-index: 1;
@@ -841,6 +841,8 @@
     padding-bottom: calc(12px + env(safe-area-inset-bottom));
   }
   #viewCoach { flex: 1 1 auto; min-height: 0; }
+  /* 휴식 타이머가 떠 있을 때 코치 입력창이 가려지지 않게 하단 여백 확보 */
+  body.coach-open.rest-open #main { padding-bottom: calc(100px + env(safe-area-inset-bottom)); }
   .coachchat { gap: 10px; flex: 1 1 auto; min-height: 0; }
   @media (min-width: 900px) {
     body.coach-open #main { height: 100dvh; padding-bottom: 24px; }
@@ -889,7 +891,7 @@
   .chkitem.on span:last-child { text-decoration: line-through; }
   .chkbox { flex: 0 0 auto; width: 22px; height: 22px; border-radius: 7px; border: 1.5px solid var(--line); display: inline-flex; align-items: center; justify-content: center; font-size: 13px; color: var(--on-purple); }
   .chkitem.on .chkbox { background: var(--purple); border-color: var(--purple); }
-  .memoinput { width: 100%; height: auto; min-height: 48px; padding: 10px 12px; resize: vertical; line-height: 1.5; font-size: 16px; }
+  .memoinput { width: 100%; height: auto; min-height: 48px; padding: 10px 12px; resize: none; line-height: 1.5; font-size: 16px; }
   .memopanel .field-label { margin-top: 10px; }
   .pain-on { background: rgba(248, 113, 113, .14) !important; border-color: rgba(248, 113, 113, .5) !important; color: var(--danger) !important; }
   .schedgrid { display: grid; grid-template-columns: repeat(auto-fit, minmax(118px, 1fr)); gap: 8px; margin-top: 8px; }
@@ -1003,9 +1005,9 @@
   }
   .pf-btab {
     appearance: none; border: 0; background: transparent; color: var(--quiet);
-    font: inherit; font-size: 11.5px; font-weight: 700; cursor: pointer;
-    display: flex; flex-direction: column; align-items: center; gap: 3px;
-    min-height: 52px; padding: 6px 2px 2px; border-radius: 14px;
+    font: inherit; font-size: 14px; font-weight: 700; cursor: pointer;
+    display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 0;
+    min-height: 52px; padding: 6px 2px; border-radius: 14px;
   }
   .pf-btab.on { color: var(--purple); }
   @media (max-width: 899.98px) {
@@ -1013,6 +1015,7 @@
     .wrap { padding-bottom: 0; }
     .restbar { bottom: calc(64px + env(safe-area-inset-bottom)); padding-bottom: 12px; z-index: 57; }
     body.coach-open #main { padding-bottom: calc(80px + env(safe-area-inset-bottom)); }
+    body.coach-open.rest-open #main { padding-bottom: calc(168px + env(safe-area-inset-bottom)); }
     /* 접기 끔 모드에서도 상단 탭바 대신 하단 탭바 사용 */
     body.sidebar-collapse-off .top { display: none !important; }
   }

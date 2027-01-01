@@ -385,6 +385,7 @@ function updateRestUI() {
   el('restTime').textContent = fmtClock(state.rest.running ? state.rest.remain : state.rest.sec);
   el('restNext').textContent = state.rest.running ? (state.rest.next ? '다음 · ' + state.rest.next : '휴식 중') : '휴식 중';
   bar.hidden = !state.rest.running;
+  document.body.classList.toggle('rest-open', !!state.rest.running);
 }
 function nextUnfinishedLabel(exId, i) {
   var s = state.session;
@@ -3699,7 +3700,7 @@ function fbSyncRender() {
       ml = '동기화';
       if (S.phase === 'error') { ms = '오류 · 눌러서 확인'; dc = 'err'; }
       else if (S.phase === 'unlinked') { ms = 'Firebase 설정 필요'; dc = ''; }
-      else { ms = 'Google 로그인으로 폰\u2060·\u2060PC 동기화'; dc = ''; }
+      else { ms = 'Google 로그인으로\n폰\u2060·\u2060PC 동기화'; dc = ''; }
     }
     el('sbSyncLabel').innerHTML = icon('cloud', 14) + '<span>' + esc(ml) + '</span>';
     el('sbSyncSub').textContent = ms;
